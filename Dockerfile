@@ -6,8 +6,8 @@ WORKDIR /app
 ENV NODE_ENV=development
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml* .npmrc* ./
+RUN pnpm install
 
 COPY . .
 
