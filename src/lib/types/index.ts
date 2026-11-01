@@ -156,6 +156,11 @@ export interface CreateBlackoutDateDto {
 export interface Location {
   id: string;
   ownerId?: string;
+  owner?: {
+    id: string;
+    name?: string;
+    email: string;
+  };
   name: string;
   description: string;
   address: string;
@@ -613,4 +618,5 @@ export interface SubscriptionInvoice {
   paymentUrl?: string;
   paidAt?: string | null;
   createdAt: string;
+  user?: { id: string; name?: string; email: string };
 }

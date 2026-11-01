@@ -11,9 +11,11 @@ import {
   LayoutDashboard,
   LogOut,
   ArrowUpRight,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { Badge } from '@/components/ui/badge';
+import { GlamPickLogo } from '@/components/brand/GlamPickLogo';
 
 export default function SuperAdminLayout({
   children,
@@ -37,83 +39,95 @@ export default function SuperAdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#ECECEE] flex flex-col md:flex-row text-[#1A1A1E]">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0">
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="font-bold text-white tracking-tight">GlamPick Admin</span>
-              <p className="text-[10px] text-indigo-400 font-semibold">SUPER_ADMIN PORTAL</p>
-            </div>
-          </Link>
+      <aside className="w-full md:w-72 bg-[#1A1A1E] text-stone-200 flex flex-col shrink-0 border-r border-white/10">
+        <div className="p-5 border-b border-white/10 flex items-center justify-between">
+          <GlamPickLogo
+            variant="full"
+            tone="white"
+            size="md"
+            subtitle="Супер-Адміністратор"
+            href="/admin"
+          />
         </div>
 
-        <div className="p-4 mx-3 my-4 rounded-xl bg-slate-800/80 border border-slate-700">
+        {/* Super Admin Status Card */}
+        <div className="p-3.5 mx-3.5 my-4 rounded-xl bg-[#2D2A26] border border-[#C09A18]/30">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">Рівень доступу:</span>
-            <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">
+            <span className="text-xs text-stone-300">Рівень доступу:</span>
+            <Badge className="bg-[#C09A18] text-[#1A1A1E] font-bold border-none text-[10px]">
               SUPER_ADMIN
             </Badge>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1.5 truncate">
-            {user?.email || 'admin@glampick.com'}
+          <p className="text-[11px] text-stone-400 mt-1.5 truncate">
+            {user?.email || 'admin@glampick.ua'}
           </p>
         </div>
 
+        {/* Navigation */}
         <nav className="flex-1 px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              item.href === '/admin'
+                ? pathname === '/admin'
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-[#2D2A26] text-white shadow-xs border-l-2 border-[#C09A18] rounded-l-none pl-3 font-semibold'
+                    : 'text-stone-300 hover:bg-[#252529] hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#C09A18]' : 'text-stone-400'}`} />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800 space-y-2">
+        {/* Footer shortcuts */}
+        <div className="p-4 border-t border-white/10 space-y-2 bg-[#141417]">
           <Link
             href="/dashboard"
-            className="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#2D2A26] text-white hover:bg-[#383430] border border-white/10 transition-colors"
           >
-            <span>Кабінет хоста</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[#C09A18]" />
+              <span>Панель керування локаціями</span>
+            </div>
+            <ArrowUpRight className="h-3.5 w-3.5 text-stone-400" />
           </Link>
-          <Link
-            href="/"
-            className="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <span>На головну сайту</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-2 px-3 py-2 rounded-lg text-xs text-red-400 hover:bg-red-950/30 transition-colors cursor-pointer"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>Вийти</span>
-          </button>
+
+          <div className="flex items-center justify-between pt-2 px-1 text-xs">
+            <Link
+              href="/"
+              target="_blank"
+              className="text-stone-400 hover:text-white inline-flex items-center gap-1 transition-colors"
+            >
+              <span>Головна сайту</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1 text-stone-400 hover:text-red-400 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Вийти</span>
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* Main Admin Area */}
-      <main className="flex-1 p-6 md:p-10 overflow-y-auto">
-        <div className="mx-auto max-w-6xl">{children}</div>
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>
   );

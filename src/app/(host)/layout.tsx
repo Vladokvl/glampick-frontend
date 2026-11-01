@@ -20,6 +20,8 @@ import {
   X,
   ChevronDown,
   Building2,
+  ShieldAlert,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -124,11 +126,14 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
               onChange={(e) => setActiveLocationId(e.target.value)}
               className="w-full appearance-none rounded-xl bg-[#2D2A26] border border-white/10 px-3 py-2.5 pr-8 text-xs font-semibold text-white focus:border-[#C09A18] focus:outline-none transition-colors cursor-pointer"
             >
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id} className="bg-[#1A1A1E] text-white">
-                  {loc.name} ({loc.city})
-                </option>
-              ))}
+              {locations.map((loc) => {
+                const ownerName = loc.owner?.name || loc.owner?.email;
+                return (
+                  <option key={loc.id} value={loc.id} className="bg-[#1A1A1E] text-white">
+                    {loc.name} ({loc.city}){user?.role === 'SUPER_ADMIN' && ownerName ? ` • [${ownerName}]` : ''}
+                  </option>
+                );
+              })}
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C09A18]" />
           </div>
@@ -208,12 +213,25 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
 
           {/* Footer actions */}
           <div className="p-4 border-t border-white/10 space-y-2 bg-[#141417]">
+            {user?.role === 'SUPER_ADMIN' && (
+              <Link
+                href="/admin"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[#C09A18]/15 border border-[#C09A18]/40 text-xs font-bold text-[#C09A18] hover:bg-[#C09A18]/25 transition-colors shadow-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="h-4 w-4" />
+                  <span>Супер-Адмін портал</span>
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+
             <div className="px-2 py-0.5">
               <p className="text-xs font-semibold text-white truncate">
-                {user?.name || 'Власник комплексу'}
+                {user?.name || (user?.role === 'SUPER_ADMIN' ? 'Супер-Адміністратор' : 'Власник комплексу')}
               </p>
               <p className="text-[11px] text-stone-400 truncate">
-                {user?.email || 'host@glampick.ua'}
+                {user?.email || 'admin@glampick.ua'}
               </p>
             </div>
             <div className="flex items-center gap-2 pt-1">
@@ -239,7 +257,67 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
 
       {/* Main Host Content Area */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          {/* Super Admin Impersonation Context Banner */}
+          {user?.role === 'SUPER_ADMIN' && (
+            <div className="mb-6 rounded-2xl bg-[#1A1A1E] border border-[#C09A18]/40 p-4 shadow-xl text-white">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C09A18]/20 border border-[#C09A18]/30 text-[#C09A18] shrink-0">
+                    <ShieldAlert className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#C09A18]">
+                        Режим супер-адміна
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#C09A18] text-[#1A1A1E]">
+                        MASTER CONTROL
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-white mt-0.5">
+                      Керування комплексом: <span className="text-[#ECECEE] font-bold underline decoration-[#C09A18]">{location?.name || 'Обраний комплекс'}</span>
+                      {location?.owner && (
+                        <span className="text-stone-400 font-normal ml-2">
+                          (Власник: {location.owner.name || location.owner.email})
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+                  {/* Quick location switcher right in banner */}
+                  <div className="relative">
+                    <select
+                      value={locationId || ''}
+                      onChange={(e) => setActiveLocationId(e.target.value)}
+                      className="appearance-none rounded-xl bg-[#2D2A26] border border-white/20 pl-3 pr-8 py-2 text-xs font-semibold text-white focus:border-[#C09A18] focus:outline-none cursor-pointer"
+                    >
+                      {locations.map((loc) => (
+                        <option key={loc.id} value={loc.id} className="bg-[#1A1A1E] text-white">
+                          {loc.name} {loc.owner?.name ? `(${loc.owner.name})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#C09A18]" />
+                  </div>
+
+                  {/* Return to Super Admin Portal */}
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECECEE] text-[#1A1A1E] hover:bg-white transition-colors shadow-xs"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>До Супер-Адмінки</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {children}
+        </div>
       </main>
 
       <CreateLocationModal
