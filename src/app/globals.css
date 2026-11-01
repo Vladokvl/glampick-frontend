@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand Identity: Variant 37 - Acid Ochre & Sulfur */
+  --basalt: #1A1A1E;
+  --clay: #2D2A26;
+  --ochre: #C09A18;
+  --ochre-hover: #A88512;
+  --limestone: #ECECEE;
+  --canvas: #F5F5F7;
+  
+  --background: #ECECEE;
+  --foreground: #1A1A1E;
+  --surface: #FFFFFF;
+  --border-subtle: rgba(26, 26, 30, 0.1);
+  --border-dark: rgba(255, 255, 255, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-basalt: var(--basalt);
+  --color-clay: var(--clay);
+  --color-ochre: var(--ochre);
+  --color-ochre-hover: var(--ochre-hover);
+  --color-limestone: var(--limestone);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background-color: #C09A18;
+  color: #1A1A1E;
+}
+
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

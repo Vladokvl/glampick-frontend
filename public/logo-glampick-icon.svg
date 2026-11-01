@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <!-- GlamPick Mark: A-frame roof + Monogram G + Downward Pin -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="
+      M 50,12
+      L 94,48
+      L 74,48
+      L 74,60
+      L 50,86
+      L 26,60
+      L 26,48
+      L 6,48
+      Z
+      M 50,26
+      L 68,42
+      L 48,42
+      L 48,50
+      L 62,50
+      L 62,58
+      L 50,70
+      L 38,58
+      L 38,38
+      Z
+    "
+  />
+</svg>
