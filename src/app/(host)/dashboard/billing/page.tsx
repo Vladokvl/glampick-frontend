@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   Check,
@@ -13,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import { subscriptionsApi, CheckoutSubscriptionResponse } from '@/lib/api/subscriptions';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAuthStore } from '@/stores/authStore';
 import { SubscriptionTier } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -22,6 +24,7 @@ import { SubscriptionCheckoutModal } from '@/components/modals/SubscriptionCheck
 import { DEMO_INVOICES } from '@/lib/mocks/demoData';
 
 export default function HostBillingPage() {
+  const { user } = useAuthStore();
   const {
     tier,
     daysRemaining,
@@ -49,6 +52,52 @@ export default function HostBillingPage() {
   });
 
   const invoiceList = invoices || DEMO_INVOICES;
+
+  if (user?.role === 'SUPER_ADMIN') {
+    return (
+      <div className="space-y-6">
+        <div className="rounded-3xl border border-[#C09A18]/40 bg-[#1A1A1E] text-white p-6 sm:p-10 shadow-xl">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="p-3 rounded-2xl bg-[#C09A18]/20 border border-[#C09A18]/30 text-[#C09A18]">
+              <ShieldCheck className="h-8 w-8" />
+            </div>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#C09A18]">
+                Акаунт платформи
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Статус: SUPER_ADMIN
+              </h1>
+            </div>
+          </div>
+          <p className="text-xs sm:text-sm text-stone-300 max-w-xl leading-relaxed">
+            Ваш акаунт має безстроковий необмежений статус супер-адміністратора платформи GlamPick.
+            Вам доступні всі преміальні функції, необмежена кількість котеджів, чанів, спа-послуг та бронювань без будь-яких щомісячних платежів чи обмежень підписки.
+          </p>
+
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap gap-3">
+            <Button
+              asChild
+              className="bg-[#C09A18] hover:bg-[#d4aa1b] text-[#1A1A1E] font-bold text-xs rounded-xl shadow-xs"
+            >
+              <Link href="/admin/subscriptions">
+                <span>Керувати підписками хостів та рахунками платформи →</span>
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="border-white/20 text-white hover:bg-white/10 text-xs font-semibold rounded-xl"
+            >
+              <Link href="/dashboard">
+                <span>Повернутися до огляду комплексу</span>
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const discountPercent =
     periodMonths === 12 ? 20 : periodMonths === 6 ? 15 : periodMonths === 3 ? 10 : 0;

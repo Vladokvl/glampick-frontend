@@ -22,12 +22,14 @@ import {
   Building2,
   ShieldAlert,
   ArrowLeft,
+  Search,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useHostLocation } from '@/hooks/useHostLocation';
 import { Badge } from '@/components/ui/badge';
 import { CreateLocationModal } from '@/components/modals/CreateLocationModal';
+import { LocationSearchModal } from '@/components/modals/LocationSearchModal';
 import { GlamPickLogo } from '@/components/brand/GlamPickLogo';
 
 export default function HostLayout({ children }: { children: React.ReactNode }) {
@@ -45,9 +47,23 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCreateLocationOpen, setIsCreateLocationOpen] = useState(false);
+  const [isLocationSelectOpen, setIsLocationSelectOpen] = useState(false);
+
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   const navItems = [
     { href: '/dashboard', label: 'Огляд комплексу', icon: LayoutDashboard },
+    ...(isSuperAdmin
+      ? [
+          {
+            href: '#select-location',
+            label: 'Вибір комплексу',
+            icon: Building2,
+            action: () => setIsLocationSelectOpen(true),
+            highlightBadge: `${locations.length}`,
+          },
+        ]
+      : []),
     { href: '/dashboard/location', label: 'Профіль комплексу', icon: MapPin },
     { href: '/dashboard/accommodations', label: 'Проживання та номери', icon: Home },
     { href: '/dashboard/services', label: 'Послуги', icon: Flame },
@@ -55,7 +71,9 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
     { href: '/dashboard/calendar', label: 'Календар зайнятості', icon: CalendarRange },
     { href: '/dashboard/pricing', label: 'Тарифи та знижки', icon: Tags },
     { href: '/dashboard/settings', label: 'Налаштування та ФОП', icon: Settings },
-    { href: '/dashboard/billing', label: 'Тарифний план', icon: CreditCard, highlight: true },
+    ...(!isSuperAdmin
+      ? [{ href: '/dashboard/billing', label: 'Тарифний план', icon: CreditCard, highlight: true }]
+      : []),
   ];
 
   const handleLogout = async () => {
@@ -103,50 +121,94 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
           />
         </div>
 
-        {/* Active Complex Switcher */}
+        {/* Active Complex Switcher - Modern Searchable Card */}
         <div className="px-3.5 pt-4 pb-2 shrink-0">
           <div className="flex items-center justify-between mb-1.5 px-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
               <Building2 className="h-3 w-3 text-[#C09A18]" />
               <span>Активний комплекс</span>
             </span>
-            <button
-              type="button"
-              onClick={() => setIsCreateLocationOpen(true)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C09A18] hover:text-[#d4aa1b] transition-colors cursor-pointer"
-            >
-              <Plus className="h-3 w-3" />
-              <span>Новий</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsLocationSelectOpen(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C09A18] hover:text-[#d4aa1b] transition-colors cursor-pointer"
+                title="Пошук та вибір комплексу"
+              >
+                <Search className="h-3 w-3" />
+                <span>Пошук</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCreateLocationOpen(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-400 hover:text-white transition-colors cursor-pointer"
+                title="Створити новий комплекс"
+              >
+                <Plus className="h-3 w-3" />
+                <span>Новий</span>
+              </button>
+            </div>
           </div>
 
-          <div className="relative">
-            <select
-              value={locationId || ''}
-              onChange={(e) => setActiveLocationId(e.target.value)}
-              className="w-full appearance-none rounded-xl bg-[#2D2A26] border border-white/10 px-3 py-2.5 pr-8 text-xs font-semibold text-white focus:border-[#C09A18] focus:outline-none transition-colors cursor-pointer"
-            >
-              {locations.map((loc) => {
-                const ownerName = loc.owner?.name || loc.owner?.email;
-                return (
-                  <option key={loc.id} value={loc.id} className="bg-[#1A1A1E] text-white">
-                    {loc.name} ({loc.city}){user?.role === 'SUPER_ADMIN' && ownerName ? ` • [${ownerName}]` : ''}
-                  </option>
-                );
-              })}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C09A18]" />
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsLocationSelectOpen(true)}
+            className="w-full text-left p-2.5 rounded-xl bg-[#2D2A26] hover:bg-[#383430] border border-white/10 hover:border-[#C09A18] transition-all flex items-center justify-between group cursor-pointer shadow-xs"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-8 w-8 rounded-lg bg-[#1A1A1E] border border-white/10 flex items-center justify-center shrink-0 text-[#C09A18]">
+                <Building2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-white truncate group-hover:text-[#C09A18] transition-colors">
+                  {location?.name || 'Оберіть комплекс'}
+                </div>
+                <div className="text-[10px] text-stone-400 truncate">
+                  {location?.city || 'Пошук локацій...'}
+                  {isSuperAdmin && location?.owner?.name ? ` • [${location.owner.name}]` : ''}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 text-stone-400 group-hover:text-[#C09A18] shrink-0">
+              <Search className="h-3.5 w-3.5" />
+            </div>
+          </button>
         </div>
 
-        {/* Navigation (9 tabs) */}
+        {/* Navigation Tabs */}
         <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto min-h-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               item.href === '/dashboard'
                 ? pathname === '/dashboard'
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                : item.href !== '#select-location' &&
+                  (pathname === item.href || pathname.startsWith(`${item.href}/`));
+
+            if (item.action) {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    item.action();
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-[#C09A18] bg-[#C09A18]/10 hover:bg-[#C09A18]/20 border border-[#C09A18]/30 cursor-pointer shadow-xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0 text-[#C09A18]" />
+                    <span className="font-bold">{item.label}</span>
+                  </div>
+                  {item.highlightBadge && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#C09A18] text-[#1A1A1E]">
+                      {item.highlightBadge}
+                    </span>
+                  )}
+                </button>
+              );
+            }
+
             return (
               <Link
                 key={item.href}
@@ -158,15 +220,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
                     : 'text-stone-300 hover:bg-[#252529] hover:text-white'
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 transition-colors ${
-                    isActive
-                      ? 'text-[#C09A18]'
-                      : item.highlight
-                      ? 'text-[#C09A18]'
-                      : 'text-stone-400'
-                  }`}
-                />
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#C09A18]' : 'text-stone-400'}`} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -175,45 +229,62 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
 
         {/* Pinned Bottom Footer Section */}
         <div className="shrink-0 mt-auto">
-          {/* Subscription Status Card in Sidebar */}
-          <div className="p-3.5 mx-3 mb-2 rounded-xl bg-[#2D2A26] border border-white/10">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-stone-300">Поточний тариф:</span>
-              <Badge
-                variant="secondary"
-                className={
-                  tier === 'EXTENDED'
-                    ? 'bg-[#C09A18] text-[#1A1A1E] font-bold text-[10px]'
-                    : tier === 'STANDARD'
-                    ? 'bg-stone-200 text-[#1A1A1E] font-bold text-[10px]'
-                    : 'bg-[#1A1A1E] text-stone-300 border border-white/15 text-[10px]'
-                }
-              >
-                {tier}
-              </Badge>
-            </div>
-            {tier !== 'FREE' && (
-              <p className="text-[11px] text-stone-300 mt-1.5 tabular-nums">
-                {isExpired ? (
-                  <span className="text-red-400 font-bold">Термін дії закінчився</span>
-                ) : (
-                  `Активний ще ${daysRemaining} дн.`
-                )}
+          {/* Subscription / Super Admin Status Card in Sidebar */}
+          {isSuperAdmin ? (
+            <div className="p-3.5 mx-3 mb-2 rounded-xl bg-[#2D2A26] border border-[#C09A18]/30">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-stone-300">Рівень доступу:</span>
+                <Badge className="bg-[#C09A18] text-[#1A1A1E] font-bold text-[10px] border-none">
+                  SUPER_ADMIN
+                </Badge>
+              </div>
+              <p className="text-[11px] text-[#C09A18] mt-1.5 font-bold flex items-center gap-1">
+                <span>∞ Безлімітний вічний доступ</span>
               </p>
-            )}
-            <Link
-              href="/dashboard/billing"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#C09A18] hover:text-[#d4aa1b] transition-colors"
-            >
-              <span>Керувати підпискою</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+              <p className="text-[10px] text-stone-400 mt-0.5">
+                Керування будь-якою локацією платформи
+              </p>
+            </div>
+          ) : (
+            <div className="p-3.5 mx-3 mb-2 rounded-xl bg-[#2D2A26] border border-white/10">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-stone-300">Поточний тариф:</span>
+                <Badge
+                  variant="secondary"
+                  className={
+                    tier === 'EXTENDED'
+                      ? 'bg-[#C09A18] text-[#1A1A1E] font-bold text-[10px]'
+                      : tier === 'STANDARD'
+                      ? 'bg-stone-200 text-[#1A1A1E] font-bold text-[10px]'
+                      : 'bg-[#1A1A1E] text-stone-300 border border-white/15 text-[10px]'
+                  }
+                >
+                  {tier}
+                </Badge>
+              </div>
+              {tier !== 'FREE' && (
+                <p className="text-[11px] text-stone-300 mt-1.5 tabular-nums">
+                  {isExpired ? (
+                    <span className="text-red-400 font-bold">Термін дії закінчився</span>
+                  ) : (
+                    `Активний ще ${daysRemaining} дн.`
+                  )}
+                </p>
+              )}
+              <Link
+                href="/dashboard/billing"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#C09A18] hover:text-[#d4aa1b] transition-colors"
+              >
+                <span>Керувати підпискою</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
 
           {/* Footer actions */}
           <div className="p-4 border-t border-white/10 space-y-2 bg-[#141417]">
-            {user?.role === 'SUPER_ADMIN' && (
+            {isSuperAdmin && (
               <Link
                 href="/admin"
                 className="flex items-center justify-between p-2.5 rounded-xl bg-[#C09A18]/15 border border-[#C09A18]/40 text-xs font-bold text-[#C09A18] hover:bg-[#C09A18]/25 transition-colors shadow-xs"
@@ -228,7 +299,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
 
             <div className="px-2 py-0.5">
               <p className="text-xs font-semibold text-white truncate">
-                {user?.name || (user?.role === 'SUPER_ADMIN' ? 'Супер-Адміністратор' : 'Власник комплексу')}
+                {user?.name || (isSuperAdmin ? 'Супер-Адміністратор' : 'Власник комплексу')}
               </p>
               <p className="text-[11px] text-stone-400 truncate">
                 {user?.email || 'admin@glampick.ua'}
@@ -237,6 +308,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
             <div className="flex items-center gap-2 pt-1">
               <Link
                 href={locationId ? `/locations/${locationId}` : '/'}
+                target="_blank"
                 className="flex-1 text-center px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#2D2A26] text-stone-200 hover:bg-[#383430] hover:text-white border border-white/10 transition-colors"
               >
                 Вітрина комплексу
@@ -259,7 +331,7 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-6xl">
           {/* Super Admin Impersonation Context Banner */}
-          {user?.role === 'SUPER_ADMIN' && (
+          {isSuperAdmin && (
             <div className="mb-6 rounded-2xl bg-[#1A1A1E] border border-[#C09A18]/40 p-4 shadow-xl text-white">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -287,21 +359,15 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                  {/* Quick location switcher right in banner */}
-                  <div className="relative">
-                    <select
-                      value={locationId || ''}
-                      onChange={(e) => setActiveLocationId(e.target.value)}
-                      className="appearance-none rounded-xl bg-[#2D2A26] border border-white/20 pl-3 pr-8 py-2 text-xs font-semibold text-white focus:border-[#C09A18] focus:outline-none cursor-pointer"
-                    >
-                      {locations.map((loc) => (
-                        <option key={loc.id} value={loc.id} className="bg-[#1A1A1E] text-white">
-                          {loc.name} {loc.owner?.name ? `(${loc.owner.name})` : ''}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#C09A18]" />
-                  </div>
+                  {/* Quick search & location switcher button */}
+                  <button
+                    type="button"
+                    onClick={() => setIsLocationSelectOpen(true)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#2D2A26] hover:bg-[#383430] border border-white/20 hover:border-[#C09A18] text-xs font-semibold text-white transition-colors cursor-pointer shadow-xs"
+                  >
+                    <Search className="h-3.5 w-3.5 text-[#C09A18]" />
+                    <span>Змінити комплекс ({locations.length})</span>
+                  </button>
 
                   {/* Return to Super Admin Portal */}
                   <Link
@@ -320,6 +386,18 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
         </div>
       </main>
 
+      {/* Searchable Complex Selection Modal */}
+      <LocationSearchModal
+        isOpen={isLocationSelectOpen}
+        onOpenChange={setIsLocationSelectOpen}
+        locations={locations}
+        activeLocationId={locationId}
+        onSelectLocation={(newId) => setActiveLocationId(newId)}
+        onOpenCreateNew={() => setIsCreateLocationOpen(true)}
+        isSuperAdmin={isSuperAdmin}
+      />
+
+      {/* Create Location Modal */}
       <CreateLocationModal
         isOpen={isCreateLocationOpen}
         onOpenChange={setIsCreateLocationOpen}
