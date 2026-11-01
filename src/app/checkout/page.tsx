@@ -45,11 +45,12 @@ export default function CheckoutPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
 
-  const locationId = location?.id || accommodation?.locationId || 'demo-carpathian-relax';
+  const locationId = location?.id || accommodation?.locationId || (selectedAddons[0]?.addon as any)?.locationId || '';
 
   const { data: config } = useQuery({
     queryKey: ['checkout-config', locationId],
     queryFn: () => ordersApi.getCheckoutConfig(locationId),
+    enabled: !!locationId,
   });
 
   // H6: Запобігання вибору DEPOSIT, якщо локація не підтримує завдаток
@@ -61,11 +62,15 @@ export default function CheckoutPage() {
 
   const depositPercent = config?.depositPercent || 30;
   const totalPrice = pricing?.finalPrice || 4500;
-  const depositAmount = Math.round((totalPrice * depositPercent) / 100);
+  const depositAmount = Math.round(((totalPrice * depositPercent) / 100) * 100) / 100;
   const payNowAmount = paymentType === 'DEPOSIT' ? depositAmount : totalPrice;
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!locationId) {
+      toast.error('Помилка: не вдалося визначити комплекс для оформлення бронювання.');
+      return;
+    }
     if (!name.trim() || !phone.trim() || phone.length < 10) {
       toast.error('Будь ласка, вкажіть ваше ім’я та коректний номер телефону.');
       return;

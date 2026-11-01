@@ -45,7 +45,14 @@ function BookServiceContent() {
   const baseDuration = srv.durationMinutes || 120;
   const currentDuration = durationMinutes ?? baseDuration;
 
-  useLocationSocket({ locationId: srv.locationId || locationIdFromQuery || undefined });
+  const targetLocationId = srv.locationId || locationIdFromQuery;
+  const { data: locationData } = useQuery({
+    queryKey: ['location', targetLocationId],
+    queryFn: () => catalogApi.getLocation(targetLocationId!),
+    enabled: !!targetLocationId,
+  });
+
+  useLocationSocket({ locationId: targetLocationId || undefined });
 
   const { data: slotsData, isLoading: isSlotsLoading } = useQuery({
     queryKey: ['service-slots', serviceId, selectedDate, currentDuration],
@@ -110,6 +117,7 @@ function BookServiceContent() {
     }
 
     useBookingStore.setState({
+      location: locationData || (srv as any).location || null,
       accommodation: null,
       selectedAddons: [
         {
