@@ -3,11 +3,11 @@ FROM node:22-alpine AS builder
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-ENV NODE_ENV=development
+ENV NODE_ENV=production
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 COPY package.json pnpm-lock.yaml* .npmrc* ./
-RUN pnpm install
+RUN pnpm install --prod=false
 
 COPY . .
 
