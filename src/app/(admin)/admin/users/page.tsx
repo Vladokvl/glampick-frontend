@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { EditUserModal } from '@/components/modals/EditUserModal';
 import { DeleteUserModal } from '@/components/modals/DeleteUserModal';
+import { toast } from 'sonner';
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -55,15 +56,25 @@ export default function AdminUsersPage() {
       data: { role?: UserRole; subscriptionTier?: SubscriptionTier };
     }) => superAdminApi.updateUser(id, data),
     onSuccess: () => {
+      toast.success('Дані користувача оновлено');
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+    },
+    onError: (err: any) => {
+      const msg = err?.response?.data?.message || err?.message || 'Помилка оновлення користувача';
+      toast.error(msg);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => superAdminApi.deleteUser(id),
     onSuccess: () => {
+      toast.success('Користувача успішно видалено');
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setDeletingUser(null);
+    },
+    onError: (err: any) => {
+      const msg = err?.response?.data?.message || err?.message || 'Помилка видалення користувача';
+      toast.error(msg);
     },
   });
 
