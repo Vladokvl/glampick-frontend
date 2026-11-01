@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -35,7 +35,7 @@ import { GlamPickLogo } from '@/components/brand/GlamPickLogo';
 export default function HostLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, isAuthenticated, isLoading, logout } = useAuthStore();
   const { tier, daysRemaining, isExpired } = useSubscription();
   const {
     locationId,
@@ -48,6 +48,25 @@ export default function HostLayout({ children }: { children: React.ReactNode }) 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCreateLocationOpen, setIsCreateLocationOpen] = useState(false);
   const [isLocationSelectOpen, setIsLocationSelectOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (!isAuthenticated || (user?.role !== 'HOST' && user?.role !== 'SUPER_ADMIN')) {
+        router.replace('/login?redirect=' + encodeURIComponent(pathname));
+      }
+    }
+  }, [isLoading, isAuthenticated, user, router, pathname]);
+
+  if (isLoading || !user || (user.role !== 'HOST' && user.role !== 'SUPER_ADMIN')) {
+    return (
+      <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center text-stone-800">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-emerald-700" />
+        <p className="mt-4 text-xs font-mono uppercase tracking-widest text-stone-500">
+          Завантаження кабінету...
+        </p>
+      </div>
+    );
+  }
 
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 

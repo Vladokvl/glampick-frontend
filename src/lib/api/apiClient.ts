@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { setAuthCookies, clearAuthCookies } from '@/stores/authStore';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -21,6 +22,8 @@ apiClient.interceptors.request.use((config) => {
 });
 
 // Автоматичне оновлення токена при отриманні 401 через Refresh Token
+let refreshPromise: Promise<string> | null = null;
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -40,21 +43,36 @@ apiClient.interceptors.response.use(
 
         if (refreshToken) {
           try {
-            const res = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-            const { accessToken: newAccess, refreshToken: newRefreshToken } = res.data;
+            if (!refreshPromise) {
+              refreshPromise = (async () => {
+                const res = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
+                const { accessToken: newAccess, refreshToken: newRefreshToken, user } = res.data;
 
-            localStorage.setItem('glampick_access_token', newAccess);
-            if (newRefreshToken) {
-              localStorage.setItem('glampick_refresh_token', newRefreshToken);
+                localStorage.setItem('glampick_access_token', newAccess);
+                if (newRefreshToken) {
+                  localStorage.setItem('glampick_refresh_token', newRefreshToken);
+                }
+                if (user) {
+                  localStorage.setItem('glampick_user', JSON.stringify(user));
+                  setAuthCookies(newAccess, user.role);
+                }
+                return newAccess;
+              })();
             }
+
+            const newAccess = await refreshPromise;
+            refreshPromise = null;
 
             originalRequest.headers.Authorization = `Bearer ${newAccess}`;
             return apiClient(originalRequest);
           } catch (refreshErr) {
+            refreshPromise = null;
             // Refresh токен прострочений або відкликаний — очищаємо сесію
             localStorage.removeItem('glampick_access_token');
             localStorage.removeItem('glampick_refresh_token');
             localStorage.removeItem('glampick_user');
+            localStorage.removeItem('glampick_active_location_id');
+            clearAuthCookies();
 
             if (
               window.location.pathname.startsWith('/dashboard') ||
@@ -67,6 +85,8 @@ apiClient.interceptors.response.use(
           // Немає refresh токена
           localStorage.removeItem('glampick_access_token');
           localStorage.removeItem('glampick_user');
+          localStorage.removeItem('glampick_active_location_id');
+          clearAuthCookies();
           if (
             window.location.pathname.startsWith('/dashboard') ||
             window.location.pathname.startsWith('/admin')

@@ -1,6 +1,22 @@
 import { create } from 'zustand';
 import { User, AuthResponse } from '@/lib/types';
 import { authApi } from '@/lib/api/auth';
+import { queryClient } from '@/lib/queryClient';
+
+export function setAuthCookies(accessToken: string, role: string) {
+  if (typeof document === 'undefined') return;
+  const maxAge = 30 * 24 * 60 * 60; // 30 days
+  const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const secure = isHttps ? '; Secure' : '';
+  document.cookie = `glampick_access_token=${encodeURIComponent(accessToken)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+  document.cookie = `glampick_role=${encodeURIComponent(role)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+}
+
+export function clearAuthCookies() {
+  if (typeof document === 'undefined') return;
+  document.cookie = 'glampick_access_token=; path=/; max-age=0; SameSite=Lax';
+  document.cookie = 'glampick_role=; path=/; max-age=0; SameSite=Lax';
+}
 
 interface AuthState {
   user: User | null;
@@ -23,6 +39,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem('glampick_access_token', data.accessToken);
       localStorage.setItem('glampick_refresh_token', data.refreshToken);
       localStorage.setItem('glampick_user', JSON.stringify(data.user));
+      setAuthCookies(data.accessToken, data.user.role);
     }
     set({
       user: data.user,
@@ -34,6 +51,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   setUser: (user: User) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('glampick_user', JSON.stringify(user));
+      const token = localStorage.getItem('glampick_access_token');
+      if (token) {
+        setAuthCookies(token, user.role);
+      }
     }
     set({ user });
   },
@@ -44,7 +65,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.removeItem('glampick_refresh_token');
       localStorage.removeItem('glampick_user');
       localStorage.removeItem('glampick_active_location_id');
+      clearAuthCookies();
     }
+    queryClient.clear();
     set({
       user: null,
       isAuthenticated: false,
@@ -66,12 +89,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
 
       if (!token) {
+        clearAuthCookies();
         set({ user: null, isAuthenticated: false, isLoading: false });
         return;
       }
 
       // Immediately hydrate saved user to prevent visual flicker
       if (savedUser) {
+        setAuthCookies(token, savedUser.role);
         set({ user: savedUser, isAuthenticated: true, isLoading: false });
       }
     }
@@ -80,6 +105,10 @@ export const useAuthStore = create<AuthState>((set) => ({
       const user = await authApi.getMe();
       if (typeof window !== 'undefined') {
         localStorage.setItem('glampick_user', JSON.stringify(user));
+        const token = localStorage.getItem('glampick_access_token');
+        if (token) {
+          setAuthCookies(token, user.role);
+        }
       }
       set({ user, isAuthenticated: true, isLoading: false });
     } catch {
@@ -88,7 +117,9 @@ export const useAuthStore = create<AuthState>((set) => ({
         localStorage.removeItem('glampick_refresh_token');
         localStorage.removeItem('glampick_user');
         localStorage.removeItem('glampick_active_location_id');
+        clearAuthCookies();
       }
+      queryClient.clear();
       set({ user: null, isAuthenticated: false, isLoading: false });
     }
   },
@@ -104,7 +135,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.removeItem('glampick_refresh_token');
       localStorage.removeItem('glampick_user');
       localStorage.removeItem('glampick_active_location_id');
+      clearAuthCookies();
     }
+    queryClient.clear();
     set({ user: null, isAuthenticated: false, isLoading: false });
   },
 }));

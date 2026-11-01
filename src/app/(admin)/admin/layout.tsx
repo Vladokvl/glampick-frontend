@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -26,8 +26,27 @@ export default function SuperAdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, isAuthenticated, isLoading, logout } = useAuthStore();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (!isAuthenticated || user?.role !== 'SUPER_ADMIN') {
+        router.replace('/login?redirect=' + encodeURIComponent(pathname));
+      }
+    }
+  }, [isLoading, isAuthenticated, user, router, pathname]);
+
+  if (isLoading || !user || user.role !== 'SUPER_ADMIN') {
+    return (
+      <div className="min-h-screen bg-[#1A1A1E] flex flex-col items-center justify-center text-white">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-stone-600 border-t-[#C5A880]" />
+        <p className="mt-4 text-xs font-mono uppercase tracking-widest text-stone-400">
+          Перевірка прав доступу...
+        </p>
+      </div>
+    );
+  }
 
   const navItems = [
     { href: '/admin', label: 'Огляд платформи', icon: LayoutDashboard },

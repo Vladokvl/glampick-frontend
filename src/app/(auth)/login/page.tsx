@@ -119,33 +119,6 @@ export default function LoginPage() {
     executeLogin(acc.email, acc.pass);
   };
 
-  const handleDemoOfflineLogin = (accEmail: string) => {
-    const isSuperAdmin = accEmail.includes('admin');
-    const isHost = accEmail.includes('host');
-    const role = isSuperAdmin ? 'SUPER_ADMIN' : isHost ? 'HOST' : 'GUEST';
-
-    setAuth({
-      accessToken: 'demo-jwt-token',
-      refreshToken: 'demo-refresh-token',
-      user: {
-        id: isSuperAdmin ? 'usr-admin' : isHost ? 'usr-host-1' : 'usr-guest-1',
-        email: accEmail,
-        name: isSuperAdmin ? 'Головний Адміністратор' : isHost ? 'Тарас Грицак (Хост)' : 'Іван Гість',
-        role,
-        subscriptionTier: isSuperAdmin ? 'EXTENDED' : isHost ? 'STANDARD' : 'FREE',
-        subscriptionExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-    });
-
-    if (isSuperAdmin) {
-      router.push('/admin');
-    } else if (isHost) {
-      router.push('/dashboard');
-    } else {
-      router.push('/');
-    }
-  };
-
   return (
     <div className="flex min-h-[85vh] items-center justify-center px-4 py-12">
       <div className="w-full max-w-xl space-y-6">
@@ -166,14 +139,6 @@ export default function LoginPage() {
                 <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <div className="space-y-2 flex-1">
                   <p className="font-medium">{error}</p>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoOfflineLogin(email)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-red-700 underline hover:text-red-900 cursor-pointer"
-                  >
-                    <ArrowRight className="h-3 w-3" />
-                    Увійти в демо-режимі (офлайн)
-                  </button>
                 </div>
               </div>
             )}
