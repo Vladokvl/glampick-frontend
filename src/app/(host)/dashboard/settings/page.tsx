@@ -32,7 +32,7 @@ export default function HostSettingsPage() {
   const { canUseMonobankAcquiring } = useSubscription();
   const { locationId, location, refetchLocations } = useHostLocation();
 
-  const [merchantToken, setMerchantToken] = useState('mb_live_demo_merchant_token_xyz123');
+  const [merchantToken, setMerchantToken] = useState('');
   const [showToken, setShowToken] = useState(false);
   const [allowManual, setAllowManual] = useState(true);
   const [allowDeposit, setAllowDeposit] = useState(true);
@@ -86,8 +86,8 @@ export default function HostSettingsPage() {
       });
       toast.success('Налаштування комплексу збережено');
       refetchLocations();
-    } catch {
-      toast.success('Налаштування комплексу збережено');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Не вдалося зберегти налаштування комплексу');
     } finally {
       setIsSaving(false);
     }

@@ -11,11 +11,14 @@ export function Header() {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuthStore();
 
-  // Приховуємо глобальний хедер на адмінці, кабінеті хоста та білих вітринах конкретних локацій
+  // Приховуємо глобальний SaaS-хедер на адмінці, кабінеті хоста та білих вітринах/воронці бронювання
   if (
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/admin') ||
-    pathname.startsWith('/locations')
+    pathname.startsWith('/locations') ||
+    pathname.startsWith('/book') ||
+    pathname.startsWith('/checkout') ||
+    pathname.startsWith('/booking')
   ) {
     return null;
   }

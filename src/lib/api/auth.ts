@@ -22,6 +22,16 @@ export const authApi = {
     return res.data;
   },
 
+  forgotPassword: async (email: string): Promise<{ success: boolean; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string }>('/auth/forgot-password', { email });
+    return res.data;
+  },
+
+  resetPassword: async (token: string, password: string): Promise<{ success: boolean; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string }>('/auth/reset-password', { token, password });
+    return res.data;
+  },
+
   logout: async (): Promise<void> => {
     const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('glampick_refresh_token') : null;
     if (refreshToken) {

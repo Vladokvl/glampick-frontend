@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { CreditCard, PhoneCall, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -230,6 +231,30 @@ export function CheckoutForm({
           </div>
         </div>
       )}
+
+      <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600">
+        <input
+          type="checkbox"
+          id="termsConsent"
+          required
+          className="mt-0.5 rounded border-stone-300 text-[#C09A18] focus:ring-[#C09A18] cursor-pointer"
+        />
+        <label htmlFor="termsConsent" className="cursor-pointer leading-relaxed">
+          Я погоджуюся з{' '}
+          <Link href="/terms" target="_blank" className="font-semibold text-[#1A1A1E] underline hover:text-[#C09A18]">
+            Публічною офертою
+          </Link>
+          ,{' '}
+          <Link href="/privacy" target="_blank" className="font-semibold text-[#1A1A1E] underline hover:text-[#C09A18]">
+            Політикою конфіденційності
+          </Link>{' '}
+          та{' '}
+          <Link href="/refund" target="_blank" className="font-semibold text-[#1A1A1E] underline hover:text-[#C09A18]">
+            Правилами повернення коштів
+          </Link>
+          .
+        </label>
+      </div>
 
       <Button
         type="submit"

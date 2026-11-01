@@ -21,7 +21,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/utils';
 import { SubscriptionCheckoutModal } from '@/components/modals/SubscriptionCheckoutModal';
-import { DEMO_INVOICES } from '@/lib/mocks/demoData';
 
 export default function HostBillingPage() {
   const { user } = useAuthStore();
@@ -44,14 +43,14 @@ export default function HostBillingPage() {
     queryFn: async () => {
       try {
         const res = await subscriptionsApi.getInvoices();
-        return res?.length ? res : DEMO_INVOICES;
+        return Array.isArray(res) ? res : [];
       } catch {
-        return DEMO_INVOICES;
+        return [];
       }
     },
   });
 
-  const invoiceList = invoices || DEMO_INVOICES;
+  const invoiceList = invoices || [];
 
   if (user?.role === 'SUPER_ADMIN') {
     return (
@@ -426,8 +425,17 @@ export default function HostBillingPage() {
         </CardHeader>
 
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-stone-700 tabular-nums">
+          {invoiceList.length === 0 ? (
+            <div className="py-12 text-center text-xs text-stone-500">
+              <Receipt className="h-8 w-8 mx-auto text-stone-300 mb-2" />
+              <p className="font-semibold text-[#1A1A1E]">Рахунків поки немає</p>
+              <p className="text-[11px] text-stone-400 mt-0.5">
+                Після оплати тарифу тут з’являться офіційні квитанції та рахунки платформи.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-stone-700 tabular-nums">
               <thead className="bg-[#F5F5F7] text-stone-600 font-bold uppercase border-b border-[#1A1A1E]/10">
                 <tr>
                   <th className="py-3 px-4">Номер рахунку</th>
@@ -466,6 +474,7 @@ export default function HostBillingPage() {
               </tbody>
             </table>
           </div>
+          )}
         </CardContent>
       </Card>
 

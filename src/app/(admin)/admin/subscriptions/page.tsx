@@ -33,8 +33,8 @@ export default function AdminSubscriptionsPage() {
     queryFn: () => superAdminApi.getUsers(),
   });
 
-  const standardCount = users.filter((u) => u.subscriptionTier === 'STANDARD').length || 1;
-  const extendedCount = users.filter((u) => u.subscriptionTier === 'EXTENDED').length || 2;
+  const standardCount = users.filter((u) => u.subscriptionTier === 'STANDARD').length;
+  const extendedCount = users.filter((u) => u.subscriptionTier === 'EXTENDED').length;
   const platformMRR = standardCount * 800 + extendedCount * 2000;
 
   const totalPaidRevenue = invoices

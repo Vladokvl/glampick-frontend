@@ -168,8 +168,17 @@ export const ordersApi = {
     return normalizeOrderResponse(res.data);
   },
 
-  // 4.5. Самостійне скасування гостем
-  cancelOrderByToken: async (cancellationSecretToken: string): Promise<void> => {
-    await apiClient.post('/orders/cancel', { token: cancellationSecretToken });
+  // 4.5. Самостійне скасування гостем або подача запиту на повернення коштів
+  cancelOrderByToken: async (
+    token: string,
+    cancellationSecret?: string,
+    reason?: string
+  ): Promise<{ success: boolean; message: string; isRefundRequest?: boolean }> => {
+    const res = await apiClient.post<any>('/orders/cancel', {
+      token,
+      cancellationSecret,
+      reason,
+    });
+    return res.data;
   },
 };

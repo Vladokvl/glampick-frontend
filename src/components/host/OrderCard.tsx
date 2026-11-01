@@ -15,6 +15,8 @@ interface OrderCardProps {
   onCancel: (id: string) => void;
   onOpenAddItem: (order: Order) => void;
   onViewDetails?: (order: Order) => void;
+  onApproveRefund?: (id: string) => void;
+  onRejectRefund?: (id: string) => void;
 }
 
 export function OrderCard({
@@ -24,6 +26,8 @@ export function OrderCard({
   onCancel,
   onOpenAddItem,
   onViewDetails,
+  onApproveRefund,
+  onRejectRefund,
 }: OrderCardProps) {
   const isPending =
     order.status === 'PENDING_APPROVAL' || order.status === 'PENDING_CONFIRMATION';
@@ -50,6 +54,21 @@ export function OrderCard({
             <span className="font-mono text-sm font-bold text-[#1A1A1E] bg-[#ECECEE] px-2.5 py-1 rounded-lg">
               #{order.id.slice(0, 8)}
             </span>
+            {order.refundStatus === 'REQUESTED' && (
+              <Badge className="bg-amber-100 text-amber-900 border border-amber-300 font-bold animate-pulse">
+                Запит на повернення
+              </Badge>
+            )}
+            {order.refundStatus === 'APPROVED' && (
+              <Badge className="bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium">
+                Повернення схвалено
+              </Badge>
+            )}
+            {order.refundStatus === 'REJECTED' && (
+              <Badge className="bg-stone-100 text-stone-600 border border-stone-300 font-medium">
+                Повернення відхилено
+              </Badge>
+            )}
             {isPending && (
               <Badge variant="secondary" className="bg-amber-50 text-amber-900 border border-amber-200 font-semibold">
                 Очікує підтвердження
@@ -98,6 +117,20 @@ export function OrderCard({
             )}
           </div>
         </div>
+
+        {order.refundStatus === 'REQUESTED' && (
+          <div className="my-3 rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="font-bold text-amber-900">
+                Запит на повернення коштів: {formatPrice(Number(order.refundAmount) || 0)}
+              </p>
+              <p className="mt-0.5 text-amber-800">
+                Причина від гостя: «{order.refundReason || 'Не вказана'}»
+                {order.refundRequestedAt && ` • Подано ${new Date(order.refundRequestedAt).toLocaleString('uk-UA')}`}
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 text-sm text-stone-700">
           <div>
@@ -167,6 +200,27 @@ export function OrderCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {order.refundStatus === 'REQUESTED' && onApproveRefund && (
+              <Button
+                size="sm"
+                variant="ochre"
+                onClick={() => onApproveRefund(order.id)}
+                className="gap-1.5 rounded-xl font-bold cursor-pointer"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Схвалити повернення ({formatPrice(Number(order.refundAmount) || 0)})</span>
+              </Button>
+            )}
+            {order.refundStatus === 'REQUESTED' && onRejectRefund && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onRejectRefund(order.id)}
+                className="gap-1.5 rounded-xl border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer"
+              >
+                <span>Відхилити запит</span>
+              </Button>
+            )}
             {isPending && (
               <Button
                 size="sm"

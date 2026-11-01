@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   Plus, 
@@ -128,6 +129,27 @@ export default function AccommodationsPage() {
           {[1, 2, 3].map((i) => (
             <div key={i} className="animate-pulse bg-white border border-[#1A1A1E]/10 h-[400px] w-full rounded-2xl" />
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeLocationId && !isLocationLoading) {
+    return (
+      <div className="max-w-xl mx-auto py-16 text-center space-y-4">
+        <div className="bg-[#1A1A1E] text-[#C09A18] rounded-3xl p-5 w-16 h-16 mx-auto flex items-center justify-center shadow-lg">
+          <Home className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-extrabold text-[#1A1A1E]">Створіть свій перший комплекс</h2>
+        <p className="text-sm text-stone-600 leading-relaxed">
+          Щоб додавати котеджі, куполи та налаштовувати ціни, спочатку створіть та збережіть вашу першу локацію.
+        </p>
+        <div className="pt-2">
+          <Button asChild variant="ochre" className="rounded-xl font-bold h-11">
+            <Link href="/dashboard/location">
+              <span>Створити комплекс відпочинку →</span>
+            </Link>
+          </Button>
         </div>
       </div>
     );

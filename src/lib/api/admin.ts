@@ -669,6 +669,16 @@ export const adminApi = {
     return res.data;
   },
 
+  approveRefund: async (orderId: string): Promise<OrderResponse> => {
+    const res = await apiClient.patch<OrderResponse>(`/admin/orders/${orderId}/refund/approve`);
+    return res.data;
+  },
+
+  rejectRefund: async (orderId: string, note?: string): Promise<OrderResponse> => {
+    const res = await apiClient.patch<OrderResponse>(`/admin/orders/${orderId}/refund/reject`, { note });
+    return res.data;
+  },
+
   addOrderItem: async (orderId: string, item: AddAdminOrderItemDto): Promise<OrderResponse> => {
     const res = await apiClient.post<OrderResponse>(`/admin/orders/${orderId}/items`, item);
     return res.data;

@@ -147,13 +147,17 @@ export default function GuestBookingTicketPage() {
     return { canCancel, freeHours, policyText };
   }, [ord]);
 
-  const handleCancelBooking = async () => {
+  const handleCancelBooking = async (secret?: string, reason?: string) => {
     setIsCancelling(true);
     try {
-      await ordersApi.cancelOrderByToken(token);
+      const res = await ordersApi.cancelOrderByToken(token, secret, reason);
       await refetch();
       setShowCancelModal(false);
-      toast.success('Бронювання успішно скасовано.');
+      if (res?.isRefundRequest) {
+        toast.success(res.message || 'Запит на повернення надіслано хосту.');
+      } else {
+        toast.success('Бронювання успішно скасовано.');
+      }
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Не вдалося скасувати замовлення. Зв’яжіться з хостом.');
     } finally {
@@ -267,10 +271,49 @@ export default function GuestBookingTicketPage() {
           </div>
           <Button
             onClick={() => setShowPaymentModal(true)}
-            className="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold shadow-md whitespace-nowrap"
+            className="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold shadow-md whitespace-nowrap cursor-pointer"
           >
             Оплатити зараз
           </Button>
+        </div>
+      )}
+
+      {ord.refundStatus === 'REQUESTED' && (
+        <div className="mb-6 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 flex items-center gap-3">
+          <AlertTriangle className="h-6 w-6 text-amber-600 flex-shrink-0" />
+          <div>
+            <h3 className="font-bold text-amber-900">Запит на повернення коштів на розгляді</h3>
+            <p className="text-xs text-amber-700">
+              Ви подали запит на скасування замовлення. Адміністрація комплексу перевіряє умови повернення.
+              {ord.refundAmount !== undefined && ord.refundAmount !== null && (
+                <span className="font-semibold block mt-0.5">Очікувана сума: {ord.refundAmount} ₴</span>
+              )}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {ord.refundStatus === 'APPROVED' && (
+        <div className="mb-6 rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 flex items-center gap-3">
+          <AlertTriangle className="h-6 w-6 text-emerald-600 flex-shrink-0" />
+          <div>
+            <h3 className="font-bold text-emerald-900">Повернення коштів схвалено</h3>
+            <p className="text-xs text-emerald-700">
+              Адміністратор підтвердив скасування та повернення коштів.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {ord.refundStatus === 'REJECTED' && (
+        <div className="mb-6 rounded-2xl border-2 border-rose-400 bg-rose-50 p-5 flex items-center gap-3">
+          <AlertTriangle className="h-6 w-6 text-rose-600 flex-shrink-0" />
+          <div>
+            <h3 className="font-bold text-rose-900">Запит на повернення коштів відхилено</h3>
+            <p className="text-xs text-rose-700">
+              {ord.refundHostNote || 'Адміністратор відхилив запит згідно з правилами скасування.'}
+            </p>
+          </div>
         </div>
       )}
 
@@ -407,6 +450,8 @@ export default function GuestBookingTicketPage() {
         onOpenChange={setShowCancelModal}
         orderId={ord.id}
         isCancelling={isCancelling}
+        isSecretOwner={ord.isSecretOwner}
+        isPaid={ord.paymentStatus === 'PAID' || ord.paymentStatus === 'DEPOSIT_PAID' || ord.status === 'CONFIRMED'}
         onConfirmCancel={handleCancelBooking}
       />
 

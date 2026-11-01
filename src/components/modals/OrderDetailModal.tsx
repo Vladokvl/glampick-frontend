@@ -36,6 +36,8 @@ export interface OrderDetailModalProps {
   onConfirmOrder?: (orderId: string) => Promise<void>;
   onCancelOrder?: (orderId: string) => Promise<void>;
   onOpenAddService?: (order: Order) => void;
+  onApproveRefund?: (orderId: string) => Promise<void> | void;
+  onRejectRefund?: (orderId: string) => Promise<void> | void;
 }
 
 const formatCurrency = (amount: number): string => {
@@ -91,9 +93,12 @@ export function OrderDetailModal({
   onConfirmOrder,
   onCancelOrder,
   onOpenAddService,
+  onApproveRefund,
+  onRejectRefund,
 }: OrderDetailModalProps) {
   const [isConfirming, setIsConfirming] = React.useState(false);
   const [isCancelling, setIsCancelling] = React.useState(false);
+  const [isRefunding, setIsRefunding] = React.useState(false);
 
   if (!order) return null;
 
@@ -249,6 +254,34 @@ export function OrderDetailModal({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          {order.refundStatus === 'REQUESTED' && (
+            <section className="rounded-xl border-2 border-amber-300 bg-amber-50/80 p-4 shadow-xs">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-900">
+                <AlertCircle className="h-4 w-4 text-amber-600" />
+                Запит на скасування та повернення коштів
+              </div>
+              <p className="mt-1 text-xs text-amber-800">
+                Гість подав запит на скасування цього замовлення.
+              </p>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="bg-white/80 p-2.5 rounded-lg border border-amber-200">
+                  <span className="text-stone-500 font-medium block">Сума до повернення:</span>
+                  <span className="font-bold text-amber-900 text-sm">{formatCurrency(order.refundAmount || 0)}</span>
+                </div>
+                <div className="bg-white/80 p-2.5 rounded-lg border border-amber-200">
+                  <span className="text-stone-500 font-medium block">Дата запиту:</span>
+                  <span className="font-semibold text-stone-800">{formatDateTime(order.refundRequestedAt || undefined)}</span>
+                </div>
+              </div>
+              {order.refundReason && (
+                <div className="mt-2.5 bg-white/80 p-2.5 rounded-lg border border-amber-200 text-xs">
+                  <span className="text-stone-500 font-medium block">Причина гостя:</span>
+                  <p className="text-stone-800 italic mt-0.5">«{order.refundReason}»</p>
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Guest Information */}
           <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
             <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
@@ -520,8 +553,48 @@ export function OrderDetailModal({
           </div>
 
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            {/* Refund actions */}
+            {order.refundStatus === 'REQUESTED' && onApproveRefund && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setIsRefunding(true);
+                  try {
+                    await onApproveRefund(order.id);
+                    onOpenChange(false);
+                  } finally {
+                    setIsRefunding(false);
+                  }
+                }}
+                disabled={isRefunding}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#C09A18] hover:bg-[#A88512] px-5 py-2.5 text-sm font-semibold text-[#1A1A1E] shadow-xs cursor-pointer"
+              >
+                {isRefunding ? <Loader2 className="h-4 w-4 animate-spin text-[#1A1A1E]" /> : <CheckCircle2 className="h-4 w-4" />}
+                Схвалити повернення ({formatCurrency(order.refundAmount || 0)})
+              </button>
+            )}
+
+            {order.refundStatus === 'REQUESTED' && onRejectRefund && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setIsRefunding(true);
+                  try {
+                    await onRejectRefund(order.id);
+                    onOpenChange(false);
+                  } finally {
+                    setIsRefunding(false);
+                  }
+                }}
+                disabled={isRefunding}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 cursor-pointer"
+              >
+                Відхилити запит
+              </button>
+            )}
+
             {/* Add service button for confirmed or paid orders */}
-            {isConfirmedOrPaid && onOpenAddService && !isCancelled && (
+            {isConfirmedOrPaid && onOpenAddService && !isCancelled && order.refundStatus !== 'REQUESTED' && (
               <button
                 type="button"
                 onClick={() => onOpenAddService(order)}

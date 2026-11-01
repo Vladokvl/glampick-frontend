@@ -49,6 +49,7 @@ export default function HostOrdersPage() {
   });
 
   const orderList = orders || [];
+  const pendingRefundsCount = orderList.filter((o) => o.refundStatus === 'REQUESTED').length;
 
   const handleConfirm = async (orderId: string) => {
     try {
@@ -85,6 +86,28 @@ export default function HostOrdersPage() {
     }
   };
 
+  const handleApproveRefund = async (orderId: string) => {
+    try {
+      await adminApi.approveRefund(orderId);
+      toast.success(`Повернення коштів для замовлення #${orderId.slice(0, 8)} схвалено`);
+      refetch();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Помилка схвалення повернення';
+      toast.error(Array.isArray(msg) ? msg[0] : msg);
+    }
+  };
+
+  const handleRejectRefund = async (orderId: string) => {
+    try {
+      await adminApi.rejectRefund(orderId, 'Відхилено адміністрацією комплексу');
+      toast.info(`Запит на повернення для замовлення #${orderId.slice(0, 8)} відхилено`);
+      refetch();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Помилка відхилення повернення';
+      toast.error(Array.isArray(msg) ? msg[0] : msg);
+    }
+  };
+
   const handleAddExtraItem = async (name: string, price: number) => {
     if (!activeOrder) return;
     toast.success(`Додано «${name}» (+${price.toLocaleString('uk-UA')} ₴) до замовлення #${activeOrder.id.slice(0, 8)}`);
@@ -103,6 +126,10 @@ export default function HostOrdersPage() {
         }
       } else if (selectedStatus === 'CONFIRMED') {
         if (o.status !== 'CONFIRMED' && o.status !== 'COMPLETED' && o.status !== 'PAID') {
+          return false;
+        }
+      } else if (selectedStatus === 'REFUNDS') {
+        if (o.refundStatus !== 'REQUESTED' && o.refundStatus !== 'APPROVED' && o.refundStatus !== 'REJECTED') {
           return false;
         }
       } else if (o.status !== selectedStatus) {
@@ -136,19 +163,29 @@ export default function HostOrdersPage() {
             { id: 'ALL', label: 'Всі' },
             { id: 'PENDING_APPROVAL', label: 'Очікують підтвердження' },
             { id: 'CONFIRMED', label: 'Підтверджені' },
+            {
+              id: 'REFUNDS',
+              label: 'Запити на повернення',
+              badge: pendingRefundsCount > 0 ? pendingRefundsCount : null,
+            },
             { id: 'CANCELLED', label: 'Скасовані' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setSelectedStatus(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 selectedStatus === tab.id
                   ? 'bg-[#1A1A1E] text-[#C09A18] shadow-2xs'
                   : 'text-stone-600 hover:bg-[#F5F5F7] hover:text-[#1A1A1E]'
               }`}
             >
-              {tab.label}
+              <span>{tab.label}</span>
+              {tab.badge && (
+                <span className="bg-[#C09A18] text-[#1A1A1E] px-1.5 py-0.2 rounded-full text-[10px] font-extrabold tabular-nums">
+                  {tab.badge}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -190,6 +227,8 @@ export default function HostOrdersPage() {
               onConfirm={handleConfirm}
               onMarkPaid={handleMarkPaid}
               onCancel={(id) => setCancelOrderId(id)}
+              onApproveRefund={handleApproveRefund}
+              onRejectRefund={handleRejectRefund}
               onOpenAddItem={(o) => {
                 setActiveOrder(o);
                 setShowAddItemModal(true);
@@ -227,6 +266,14 @@ export default function HostOrdersPage() {
           setDetailOrder(null);
           setActiveOrder(ord);
           setShowAddItemModal(true);
+        }}
+        onApproveRefund={async (id) => {
+          await handleApproveRefund(id);
+          setDetailOrder(null);
+        }}
+        onRejectRefund={async (id) => {
+          await handleRejectRefund(id);
+          setDetailOrder(null);
         }}
       />
 

@@ -162,9 +162,17 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                  Пароль
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-stone-700">
+                    Пароль
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-[#C09A18] hover:underline font-medium"
+                  >
+                    Забули пароль?
+                  </Link>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                   <Input

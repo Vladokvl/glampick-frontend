@@ -68,7 +68,7 @@ export function PaymentModal({
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>
-              {isPaying ? 'Обробка...' : 'Підтвердити тестову оплату (Тест Dev)'}
+              {isPaying ? 'Обробка...' : 'Підтвердити оплату (Пілотний режим)'}
             </span>
           </Button>
 

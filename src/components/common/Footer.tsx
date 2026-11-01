@@ -8,11 +8,14 @@ import { GlamPickLogo } from '@/components/brand/GlamPickLogo';
 export function Footer() {
   const pathname = usePathname();
 
-  // Приховуємо на адмінці, кабінеті хоста та білих вітринах конкретних локацій
+  // Приховуємо на адмінці, кабінеті хоста, білих вітринах та воронці бронювання
   if (
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/admin') ||
-    pathname.startsWith('/locations')
+    pathname.startsWith('/locations') ||
+    pathname.startsWith('/book') ||
+    pathname.startsWith('/checkout') ||
+    pathname.startsWith('/booking')
   ) {
     return null;
   }
@@ -98,11 +101,14 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-[#1A1A1E]/10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#1A1A1E]/50 gap-4">
+        <div className="mt-12 border-t border-[#1A1A1E]/10 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#1A1A1E]/60 gap-4">
           <p className="tabular-nums">© {new Date().getFullYear()} GlamPick. Система бронювання заміського відпочинку.</p>
-          <p className="flex items-center gap-2">
-            <span>Зроблено для глемпінгів та релакс-локацій України</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link href="/terms" className="hover:text-[#1A1A1E] transition-colors">Публічна оферта</Link>
+            <Link href="/privacy" className="hover:text-[#1A1A1E] transition-colors">Політика конфіденційності</Link>
+            <Link href="/refund" className="hover:text-[#1A1A1E] transition-colors">Повернення коштів</Link>
+            <Link href="/contacts" className="hover:text-[#1A1A1E] transition-colors">Контакти та реквізити</Link>
+          </div>
         </div>
       </div>
     </footer>

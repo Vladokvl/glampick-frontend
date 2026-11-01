@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '@/lib/api/admin';
 import { useAuthStore } from '@/stores/authStore';
 import { useHostLocationStore } from '@/stores/hostLocationStore';
-import { DEMO_LOCATION_DETAILS, SHALASH_IDS } from '@/lib/mocks/demoData';
 import { Location } from '@/lib/types';
 
 export function useHostLocation() {
@@ -38,17 +37,22 @@ export function useHostLocation() {
   });
 
   useEffect(() => {
+    if (isLoading) return; // Не перезаписувати активну локацію, доки триває мережевий запит
+
     if (!locations || locations.length === 0) {
       if (activeLocationId) {
         setActiveLocationId(null as any);
       }
       return;
     }
+
     const exists = locations.some((l) => l.id === activeLocationId);
     if (!activeLocationId || !exists) {
-      setActiveLocationId(locations[0].id);
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('glampick_active_location_id') : null;
+      const savedExists = saved && locations.some((l) => l.id === saved);
+      setActiveLocationId(savedExists ? (saved as string) : locations[0].id);
     }
-  }, [locations, activeLocationId, setActiveLocationId]);
+  }, [locations, isLoading, activeLocationId, setActiveLocationId]);
 
   const activeLocation =
     locations.find((l) => l.id === activeLocationId) ||

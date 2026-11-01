@@ -570,7 +570,15 @@ export interface OrderResponse {
   isDeposit?: boolean;
   totalPrice: number;
   depositAmount: number;
-  cancellationSecretToken: string;
+  publicToken?: string;
+  cancellationSecretToken?: string;
+  isSecretOwner?: boolean;
+  refundStatus?: 'REQUESTED' | 'APPROVED' | 'REJECTED' | null;
+  refundRequestedAt?: string | null;
+  refundProcessedAt?: string | null;
+  refundAmount?: number | null;
+  refundReason?: string | null;
+  refundHostNote?: string | null;
   expiresAt?: string;
   guestName?: string;
   guestEmail?: string;

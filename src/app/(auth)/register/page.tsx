@@ -167,6 +167,25 @@ function RegisterForm() {
               </div>
             </div>
 
+            <div className="flex items-start gap-2 pt-1 text-xs text-stone-600">
+              <input
+                type="checkbox"
+                id="regConsent"
+                required
+                className="mt-0.5 rounded border-stone-300 text-[#C09A18] focus:ring-[#C09A18] cursor-pointer"
+              />
+              <label htmlFor="regConsent" className="cursor-pointer leading-tight">
+                Я погоджуюся з{' '}
+                <Link href="/terms" target="_blank" className="font-semibold text-emerald-800 underline">
+                  Публічною офертою
+                </Link>{' '}
+                та{' '}
+                <Link href="/privacy" target="_blank" className="font-semibold text-emerald-800 underline">
+                  Політикою конфіденційності
+                </Link>
+              </label>
+            </div>
+
             <Button
               type="submit"
               disabled={isLoading}
