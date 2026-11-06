@@ -63,8 +63,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="hover:text-[#8C6D0F] transition-colors font-medium">
-                  Тарифи та умови
+                <Link href="/#faq" className="hover:text-[#8C6D0F] transition-colors font-medium">
+                  Часті запитання
                 </Link>
               </li>
               <li>

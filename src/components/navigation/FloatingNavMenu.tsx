@@ -16,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Чому ми', href: '#solution', isAnchor: true },
   { label: 'Можливості', href: '#features', isAnchor: true },
   { label: 'Вітрина гостя', href: '#showcase', isAnchor: true },
-  { label: 'Тарифи', href: '#pricing', isAnchor: true },
+  { label: 'Часті запитання', href: '#faq', isAnchor: true },
 ];
 
 export function FloatingNavMenu() {

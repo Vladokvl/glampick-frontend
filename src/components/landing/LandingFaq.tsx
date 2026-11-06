@@ -46,13 +46,13 @@ export function LandingFaq() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section className="py-24 sm:py-32 bg-[#F6F4EF] text-[#161618] border-b border-[#161618]/10">
+    <section id="faq" className="py-24 sm:py-32 bg-[#F6F4EF] text-[#161618] border-b border-[#161618]/10 scroll-mt-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Ліва колонка */}
           <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
             <div className="text-xs font-mono uppercase tracking-widest text-[#8C6D0F]">
-              05 / Відповіді на часті запитання власників
+              04 / Відповіді на часті запитання власників
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#161618] tracking-tight leading-[1.08]">
               Усе про запуск та{' '}

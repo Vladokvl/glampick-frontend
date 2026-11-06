@@ -4,7 +4,6 @@ import { HeroScrollScrub } from '@/components/landing/HeroScrollScrub';
 import { LandingPainSolution } from '@/components/landing/LandingPainSolution';
 import { LandingFeaturesBento } from '@/components/landing/LandingFeaturesBento';
 import { LandingShowcasePreview } from '@/components/landing/LandingShowcasePreview';
-import { LandingPricing } from '@/components/landing/LandingPricing';
 import { LandingFaq } from '@/components/landing/LandingFaq';
 import { LandingCta } from '@/components/landing/LandingCta';
 
@@ -21,7 +20,6 @@ export default function HomePage() {
       <LandingPainSolution />
       <LandingFeaturesBento />
       <LandingShowcasePreview />
-      <LandingPricing />
       <LandingFaq />
       <LandingCta />
     </div>

@@ -20,7 +20,7 @@ export function LandingCta() {
 
         <div className="relative z-10 p-8 sm:p-14 lg:p-20 max-w-3xl space-y-6">
           <div className="text-xs font-mono uppercase tracking-widest text-[#F2D17B]">
-            06 / Запуск вашої бази за 10 хвилин
+            05 / Запуск вашої бази за 10 хвилин
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
@@ -31,7 +31,7 @@ export function LandingCta() {
           </h2>
 
           <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
-            До трьох об’єктів на локації — безкоштовно назавжди. Жодних комісій із ваших гостей і жодних складних налаштувань.
+            Швидкий старт для вашого заміського комплексу. Жодних комісій із ваших гостей і жодних складних налаштувань.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">

@@ -109,11 +109,11 @@ export function Header() {
                 Вітрина гостя
               </a>
               <a
-                href="#pricing"
-                onClick={(e) => handleNavClick(e, '#pricing')}
+                href="#faq"
+                onClick={(e) => handleNavClick(e, '#faq')}
                 className="transition-colors hover:text-[#C09A18] cursor-pointer"
               >
-                Тарифи
+                Часті запитання
               </a>
             </>
           ) : (
@@ -124,13 +124,8 @@ export function Header() {
               <Link href="/#solution" className="transition-colors hover:text-[#C09A18]">
                 Специфіка чанів
               </Link>
-              <Link
-                href="/pricing"
-                className={`transition-colors hover:text-[#C09A18] ${
-                  pathname === '/pricing' ? (isDark ? 'text-white font-extrabold' : 'text-[#1A1A1E] font-extrabold') : ''
-                }`}
-              >
-                Тарифи
+              <Link href="/#faq" className="transition-colors hover:text-[#C09A18]">
+                Часті запитання
               </Link>
             </>
           )}
