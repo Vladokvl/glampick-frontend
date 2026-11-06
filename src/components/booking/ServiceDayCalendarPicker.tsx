@@ -24,24 +24,20 @@ export function ServiceDayCalendarPicker({
 
   const todayStr = new Date().toISOString().split('T')[0];
 
+  const now = new Date();
+  const currentRealYear = now.getFullYear();
+  const currentRealMonth = now.getMonth() + 1;
+  const isPastMonth =
+    currentYear < currentRealYear ||
+    (currentYear === currentRealYear && currentMonth <= currentRealMonth);
+
   const { data: daysList = [], isLoading } = useQuery({
     queryKey: ['service-calendar', serviceId, currentYear, currentMonth],
     queryFn: async () => {
       try {
         return await availabilityApi.getServiceCalendar(serviceId, currentYear, currentMonth);
       } catch {
-        // Fallback demo days
-        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
-        const fallbackDays: CalendarDay[] = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          fallbackDays.push({
-            date: dateStr,
-            isAvailable: dateStr >= todayStr,
-            price: 2000,
-          });
-        }
-        return fallbackDays;
+        return [];
       }
     },
   });
@@ -52,6 +48,7 @@ export function ServiceDayCalendarPicker({
   ];
 
   const handlePrevMonth = () => {
+    if (isPastMonth) return;
     if (currentMonth === 1) {
       setCurrentMonth(12);
       setCurrentYear((y) => y - 1);

@@ -60,7 +60,7 @@ export function LocationGallery({ images, locationName }: LocationGalleryProps) 
                 <span>Офіційна сторінка комплексу</span>
               </span>
             </div>
-            <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute bottom-4 right-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
               <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#1A1A1E] shadow-md">
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>Збільшити фото</span>
@@ -95,7 +95,7 @@ export function LocationGallery({ images, locationName }: LocationGalleryProps) 
                     </span>
                   </div>
                 )}
-                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute bottom-4 right-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#1A1A1E] shadow-sm">
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>Фото {idx + 1} з 2</span>
@@ -125,6 +125,12 @@ export function LocationGallery({ images, locationName }: LocationGalleryProps) 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1A1A1E]/85 text-white border border-white/20 backdrop-blur-md shadow-sm">
                   <Sparkles className="w-3.5 h-3.5 text-[#C09A18]" />
                   <span>Офіційна сторінка комплексу</span>
+                </span>
+              </div>
+              <div className="absolute bottom-4 right-4 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#1A1A1E] shadow-md">
+                  <Images className="w-3.5 h-3.5 text-[#C09A18]" />
+                  <span>Всі фото (3)</span>
                 </span>
               </div>
             </div>

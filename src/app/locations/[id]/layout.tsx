@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.glampick.zhovtok.work/api';
 
   try {
-    const res = await fetch(`${apiUrl}/locations/${id}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${apiUrl}/catalog/locations/${id}`, { next: { revalidate: 60 } });
     if (res.ok) {
       const location = await res.json();
       return {

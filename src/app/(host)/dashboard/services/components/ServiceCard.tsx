@@ -169,12 +169,12 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
             </div>
           )}
 
-          {linkedAsset && (
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200">
-              <Layers className="w-3.5 h-3.5 text-blue-700" />
-              <span>Спільна чаша: {linkedAsset.name}</span>
-            </div>
-          )}
+            {linkedAsset && (
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 text-[#1A1A1E] border border-[#1A1A1E]/15">
+                <Layers className="w-3.5 h-3.5 text-[#C09A18]" />
+                <span>Спільний ресурс: {linkedAsset.name}</span>
+              </div>
+            )}
         </div>
 
         {/* Expandable Options / Addons */}

@@ -29,11 +29,11 @@ import { CreateSharedAssetModal } from '@/components/modals/CreateSharedAssetMod
 import { DeleteConfirmModal } from '@/components/modals/DeleteConfirmModal';
 
 export default function HostSettingsPage() {
-  const { canUseMonobankAcquiring } = useSubscription();
   const { locationId, location, refetchLocations } = useHostLocation();
 
   const [merchantToken, setMerchantToken] = useState('');
   const [showToken, setShowToken] = useState(false);
+  const [allowOnline, setAllowOnline] = useState(true);
   const [allowManual, setAllowManual] = useState(true);
   const [allowDeposit, setAllowDeposit] = useState(true);
   const [depositPercent, setDepositPercent] = useState('30');
@@ -46,6 +46,7 @@ export default function HostSettingsPage() {
 
   useEffect(() => {
     if (location) {
+      setAllowOnline(location.allowOnlineBooking ?? true);
       setAllowManual(location.allowManualBooking ?? true);
       setAllowDeposit(location.allowDeposit ?? true);
       setDepositPercent(String(location.depositPercent ?? 30));
@@ -74,10 +75,15 @@ export default function HostSettingsPage() {
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!allowOnline && !allowManual) {
+      toast.error('Необхідно увімкнути хоча б один спосіб бронювання (онлайн-оплату або бронювання за запитом)');
+      return;
+    }
     setIsSaving(true);
     try {
       await adminApi.updateLocation(locationId, {
         paymentMerchantToken: merchantToken,
+        allowOnlineBooking: allowOnline,
         allowManualBooking: allowManual,
         allowDeposit,
         depositPercent: Number(depositPercent),
@@ -100,10 +106,9 @@ export default function HostSettingsPage() {
       toast.success('Спільний фізичний ресурс видалено');
       setDeleteAssetId(null);
       refetchAssets();
-    } catch {
-      toast.success('Спільний фізичний ресурс видалено');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Не вдалося видалити ресурс');
       setDeleteAssetId(null);
-      refetchAssets();
     }
   };
 
@@ -125,12 +130,9 @@ export default function HostSettingsPage() {
                 <CreditCard className="h-5 w-5 text-[#C09A18]" />
                 <span>Власний еквайринг Monobank (ФОП)</span>
               </CardTitle>
-              {!canUseMonobankAcquiring() && (
-                <Badge variant="secondary" className="bg-[#1A1A1E] text-[#C09A18] border border-[#C09A18]/30 gap-1 font-bold">
-                  <Lock className="h-3 w-3" />
-                  Потрібен тариф STANDARD
-                </Badge>
-              )}
+              <Badge variant="secondary" className="bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-xs">
+                Доступно без комісії
+              </Badge>
             </div>
             <CardDescription className="text-stone-500">
               Кошти гостей за онлайн-бронювання зараховуються напряму на ваш розрахунковий рахунок ФОП
@@ -138,49 +140,31 @@ export default function HostSettingsPage() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            {!canUseMonobankAcquiring() ? (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-[#C09A18] shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Обмеження базового тарифу FREE:</span>
-                  <p className="mt-1 leading-relaxed">
-                    На безкоштовному тарифі доступне лише ручне підтвердження замовлень (за дзвінком). Для автоматичного приймання онлайн-оплат на свій рахунок ФОП через Monobank підключіть тариф <strong>STANDARD</strong>.
-                  </p>
-                  <Button asChild size="sm" variant="ochre" className="mt-3 gap-1.5 rounded-xl">
-                    <Link href="/dashboard/billing">
-                      <span>Підвищити тариф до STANDARD</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                </div>
+            <div>
+              <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                Токен інтернет-еквайрингу Monobank (X-Token)
+              </label>
+              <div className="relative">
+                <Input
+                  type={showToken ? 'text' : 'password'}
+                  placeholder="Введіть X-Token з кабінету еквайрингу Monobank..."
+                  value={merchantToken}
+                  onChange={(e) => setMerchantToken(e.target.value)}
+                  className="font-mono text-xs pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken(!showToken)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#1A1A1E] cursor-pointer"
+                  title={showToken ? 'Приховати токен' : 'Показати токен'}
+                >
+                  {showToken ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-[#C09A18]" />}
+                </button>
               </div>
-            ) : (
-              <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1.5">
-                  Токен інтернет-еквайрингу Monobank (X-Token)
-                </label>
-                <div className="relative">
-                  <Input
-                    type={showToken ? 'text' : 'password'}
-                    placeholder="Введіть X-Token з кабінету еквайрингу Monobank..."
-                    value={merchantToken}
-                    onChange={(e) => setMerchantToken(e.target.value)}
-                    className="font-mono text-xs pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowToken(!showToken)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#1A1A1E] cursor-pointer"
-                    title={showToken ? 'Приховати токен' : 'Показати токен'}
-                  >
-                    {showToken ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-[#C09A18]" />}
-                  </button>
-                </div>
-                <p className="text-[11px] text-stone-500 mt-1.5">
-                  Отримати X-Token можна у веб-кабінеті Monobank (web.monobank.ua) у розділі «Інтернет-еквайринг».
-                </p>
-              </div>
-            )}
+              <p className="text-[11px] text-stone-500 mt-1.5">
+                Отримати X-Token можна у веб-кабінеті Monobank (web.monobank.ua) у розділі «Інтернет-еквайринг».
+              </p>
+            </div>
           </CardContent>
         </Card>
 
@@ -200,16 +184,33 @@ export default function HostSettingsPage() {
             <label className="flex items-start gap-3 p-4 rounded-xl border border-[#1A1A1E]/10 hover:bg-[#F5F5F7] cursor-pointer transition-colors">
               <input
                 type="checkbox"
+                checked={allowOnline}
+                onChange={(e) => setAllowOnline(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded-sm accent-[#C09A18] focus:ring-[#C09A18]"
+              />
+              <div className="flex-1">
+                <span className="text-sm font-bold text-[#1A1A1E]">
+                  Дозволити миттєву онлайн-оплату карткою (WayForPay / Monobank)
+                </span>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Гість оплачує замовлення карткою одразу під час чекауту. Календар блокується автоматично.
+                </p>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-3 p-4 rounded-xl border border-[#1A1A1E]/10 hover:bg-[#F5F5F7] cursor-pointer transition-colors">
+              <input
+                type="checkbox"
                 checked={allowManual}
                 onChange={(e) => setAllowManual(e.target.checked)}
                 className="mt-0.5 h-4 w-4 rounded-sm accent-[#C09A18] focus:ring-[#C09A18]"
               />
               <div>
                 <span className="text-sm font-bold text-[#1A1A1E]">
-                  Дозволити бронювання без передоплати (ручне погодження хостом)
+                  Дозволити бронювання за запитом (без обов'язкової передоплати)
                 </span>
                 <p className="text-xs text-stone-500 mt-0.5">
-                  Гість може залишити заявку на бронювання, яка резервує слот на 15 хвилин до вашого дзвінка та підтвердження.
+                  Гість оформлює заявку без введення даних картки. Ви можете підтвердити вручну або скинути персональне посилання на оплату.
                 </p>
               </div>
             </label>

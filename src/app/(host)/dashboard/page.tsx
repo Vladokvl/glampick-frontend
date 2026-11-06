@@ -6,16 +6,12 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, CheckCircle2, Plus, Building2, Home, Flame, CalendarRange, Tags } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { useAuthStore } from '@/stores/authStore';
-import { useSubscription } from '@/hooks/useSubscription';
 import { useHostLocation } from '@/hooks/useHostLocation';
 import { adminApi } from '@/lib/api/admin';
 import { formatPrice } from '@/lib/utils';
 import { CreateLocationModal } from '@/components/modals/CreateLocationModal';
 
 export default function HostDashboardPage() {
-  const { user } = useAuthStore();
-  const { tier, daysRemaining } = useSubscription();
   const { location, locationId, hasLocations, refetchLocations, setActiveLocationId } = useHostLocation();
   const [isCreateLocationOpen, setIsCreateLocationOpen] = useState(false);
 
@@ -114,15 +110,6 @@ export default function HostDashboardPage() {
               <span>Усі замовлення ({orderList.length})</span>
             </Link>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsCreateLocationOpen(true)}
-            className="gap-1.5 rounded-xl border-[#1A1A1E]/15"
-          >
-            <Plus className="h-4 w-4 text-[#C09A18]" />
-            <span>Додати комплекс</span>
-          </Button>
         </div>
       </div>
 
@@ -168,25 +155,17 @@ export default function HostDashboardPage() {
           </div>
         </div>
 
-        <div className="p-6 bg-[#2D2A26] text-white">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C09A18]">
-              Тариф: {tier}
+        <div className="p-6">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+            Об’єкти та послуги
+          </span>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="text-3xl font-extrabold text-[#1A1A1E]">
+              {accommodationsCount + servicesCount}
             </span>
-            <Link
-              href="/dashboard/billing"
-              className="text-xs font-semibold text-stone-300 hover:text-white transition-colors underline-offset-4 hover:underline"
-            >
-              Керувати
-            </Link>
-          </div>
-          <div className="mt-2">
-            <span className="text-xl font-bold text-white">
-              {tier === 'FREE' ? 'Базовий доступ' : `${daysRemaining} дн. активності`}
+            <span className="text-xs text-stone-500 font-medium">
+              {accommodationsCount} житл. · {servicesCount} СПА
             </span>
-            <p className="text-xs text-stone-400 mt-1 truncate">
-              {user?.email || 'host@glampick.ua'}
-            </p>
           </div>
         </div>
       </div>

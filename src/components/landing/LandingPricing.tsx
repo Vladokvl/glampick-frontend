@@ -2,143 +2,177 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Check, Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export function LandingPricing() {
-  const plans = [
-    {
-      name: 'FREE',
-      price: '0 ₴',
-      period: 'назавжди',
-      badge: 'Для старту',
-      description: 'Ідеально для одного купола або невеликого чанного комплексу на старті.',
-      features: [
-        'До 3 об’єктів (куполи, котеджі чи чани)',
-        '0% комісії з бронювань',
-        'Персональна мобільна вітрина для Instagram',
-        'Авто-буфери на розпал та миття купелі',
-        'Базовий календар зайнятості',
-        'Прямі розрахунки з гостем',
-      ],
-      ctaText: 'Розпочати безкоштовно',
-      ctaHref: '/register',
-      isPopular: false,
-    },
-    {
-      name: 'PRO',
-      price: '790 ₴',
-      period: 'на місяць',
-      badge: 'Найпопулярніший',
-      description: 'Для діючих глемпінгів з кількома будиночками, чанами та сезонними цінами.',
-      features: [
-        'До 10 об’єктів (котеджі, куполи, сауни, чани)',
-        'Спільні чаші (Shared Assets) без накладок',
-        'Гнучкі тарифи вихідного дня та святкові сезони',
-        'Знижки на проживання від 3+ діб',
-        'Сповіщення про нові замовлення в Telegram',
-        'Конструктор трав’яних заварок та доп-послуг',
-        'Пріоритетна підтримка у чаті',
-      ],
-      ctaText: 'Підключити тариф PRO',
-      ctaHref: '/register',
-      isPopular: true,
-    },
-    {
-      name: 'BUSINESS',
-      price: '1 490 ₴',
-      period: 'на місяць',
-      badge: 'Курортний максимум',
-      description: 'Для великих відпочинкових зон, мереж глемпінгів та спа-готелів.',
-      features: [
-        'Безлімітна кількість будиночків та СПА-зон',
-        'Підключення власного домену (booking.yourdomain.ua)',
-        'Багатокористувацький доступ (адміністратори, покоївки)',
-        'Розширена фінансова аналітика та звіти',
-        'Персональний менеджер та налаштування «під ключ»',
-        'API інтеграція з замками та касами',
-      ],
-      ctaText: 'Обрати Business',
-      ctaHref: '/register',
-      isPopular: false,
-    },
-  ];
+interface PricingPlan {
+  name: string;
+  price: string;
+  period: string;
+  subtitle: string;
+  description: string;
+  features: string[];
+  ctaText: string;
+  ctaHref: string;
+  highlighted: boolean;
+}
 
+const PLANS: PricingPlan[] = [
+  {
+    name: 'СТАРТ (FREE)',
+    price: '0 ₴',
+    period: 'назавжди',
+    subtitle: 'До 3 об’єктів на локації',
+    description:
+      'Для власників невеликої садиби, одного-двох гостьових будиночків або камерної зони відпочинку.',
+    features: [
+      'До 3 об’єктів (наприклад: 2 будиночки + лазня або купіль)',
+      '0% комісії з кожного вашого бронювання',
+      'Персональна мобільна сторінка для соцмереж і карт',
+      'Автоматичні технічні перерви на прибирання та підготовку',
+      'Календар зайнятості та швидке внесення телефонних броней',
+      'Прямий прийом завдатків на ваш рахунок ФОП',
+    ],
+    ctaText: 'Спробувати безкоштовно',
+    ctaHref: '/register',
+    highlighted: false,
+  },
+  {
+    name: 'КОМПЛЕКС (PRO)',
+    price: '790 ₴',
+    period: 'на місяць',
+    subtitle: 'До 10 об’єктів • Вибір більшості баз',
+    description:
+      'Для діючих баз відпочинку, котеджних містечок і глемпінгів із кількома будиночками та спільними локаціями.',
+    features: [
+      'До 10 об’єктів (котеджі, будиночки, СПА-зона, альтанки, прокат)',
+      'Спільні локації з автоматичним захистом від подвійного запису',
+      'Тарифи буднів і вихідних, святкові ціни та знижки від 3+ діб',
+      'Каталог додаткових послуг: сніданки, дрова, прокат у чеку гостя',
+      'Миттєві сповіщення про нові оплати в Telegram адміністратора',
+      'Звіти по завантаженості та виручці всієї бази відпочинку',
+    ],
+    ctaText: 'Підключити тариф PRO',
+    ctaHref: '/register',
+    highlighted: true,
+  },
+  {
+    name: 'КУРОРТ (BUSINESS)',
+    price: '1 490 ₴',
+    period: 'на місяць',
+    subtitle: 'Безліміт об’єктів та супровід',
+    description:
+      'Для великих заміських комплексів, парк-готелів та мережевих баз відпочинку з командою персоналу.',
+    features: [
+      'Необмежена кількість котеджів, номерів та погодинних локацій',
+      'Підключення власного домену (booking.vasha-baza.ua)',
+      'Окремі ролі доступу для власника, адміністраторів і персоналу',
+      'Повне налаштування вашої бази нашими спеціалістами під ключ',
+      'Інтеграція з програмними РРО та зовнішніми календарями',
+      'Пріоритетна пряма лінія підтримки 7 днів на тиждень',
+    ],
+    ctaText: 'Підключити тариф Business',
+    ctaHref: '/register',
+    highlighted: false,
+  },
+];
+
+export function LandingPricing() {
   return (
-    <section id="pricing" className="py-20 border-b border-[#1A1A1E]/10 bg-[#ECECEE]">
+    <section
+      id="pricing"
+      className="py-24 sm:py-32 bg-[#EFECE4] text-[#161618] border-b border-[#161618]/10"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#C09A18]">
-            Прозорі тарифи
+        {/* Шапка секції */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-14 border-b border-[#161618]/12">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="text-xs font-mono uppercase tracking-widest text-[#8C6D0F]">
+              04 / Чесні умови без відсотків із вашого обороту
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#161618] leading-[1.08]">
+              Фіксована ціна на місяць —{' '}
+              <span className="font-serif italic font-semibold text-[#8C6D0F]">
+                замість 15% комісії з кожного гостя
+              </span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1A1E] tracking-tight">
-            Фіксована підписка без відсотків з ваших продажів
-          </h2>
-          <p className="text-sm sm:text-base text-[#1A1A1E]/70 leading-relaxed">
-            На відміну від агрегаторів, ми не забираємо 15-20% з кожного бронювання. Ви платите фіксовану вартість інструменту, а весь прибуток залишається у вас.
-          </p>
+
+          {/* Наочне порівняння з комісією агрегатора */}
+          <div className="lg:col-span-5">
+            <div className="p-5 rounded-2xl bg-[#FDFCFA] border border-[#161618]/12 space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#8C6D0F] font-bold">
+                Проста математика для власника бази:
+              </div>
+              <p className="text-xs text-[#161618]/80 leading-relaxed">
+                При обороті бази <strong>120 000 ₴/міс</strong> сайти-посередники з комісією 15% забирають у вас <strong>18 000 ₴ щомісяця</strong>. У GlamPick ви платите фіксовані <strong>790 ₴/міс</strong>, а всі 100% оплат гостей ідуть прямо на ваш ФОП.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-          {plans.map((plan, idx) => (
+        {/* Картки тарифів */}
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+          {PLANS.map((plan) => (
             <div
-              key={idx}
-              className={`rounded-3xl border p-8 flex flex-col justify-between transition-all duration-300 relative ${
-                plan.isPopular
-                  ? 'border-[#C09A18] bg-[#1A1A1E] text-white shadow-2xl scale-[1.02]'
-                  : 'border-[#1A1A1E]/10 bg-white text-[#1A1A1E] shadow-xs hover:border-[#C09A18]'
+              key={plan.name}
+              className={`rounded-2xl p-7 sm:p-9 flex flex-col justify-between transition-all ${
+                plan.highlighted
+                  ? 'bg-[#161618] text-white border-2 border-[#C09A18] shadow-2xl'
+                  : 'bg-[#FDFCFA] text-[#161618] border border-[#161618]/12'
               }`}
             >
-              {plan.isPopular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#C09A18] text-[#1A1A1E] shadow-sm flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  <span>{plan.badge}</span>
-                </div>
-              )}
-
               <div className="space-y-6">
-                <div>
-                  {!plan.isPopular && (
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#C09A18] block mb-1">
-                      {plan.badge}
-                    </span>
-                  )}
-                  <h3 className="text-2xl font-black">{plan.name}</h3>
+                <div className="space-y-2">
+                  <div
+                    className={`text-[11px] font-mono uppercase tracking-widest font-bold ${
+                      plan.highlighted ? 'text-[#F2D17B]' : 'text-[#8C6D0F]'
+                    }`}
+                  >
+                    {plan.subtitle}
+                  </div>
+                  <h3 className="text-2xl font-extrabold tracking-tight">{plan.name}</h3>
                   <p
-                    className={`text-xs mt-2 leading-relaxed ${
-                      plan.isPopular ? 'text-stone-300' : 'text-[#1A1A1E]/60'
+                    className={`text-xs leading-relaxed ${
+                      plan.highlighted ? 'text-stone-300' : 'text-[#161618]/70'
                     }`}
                   >
                     {plan.description}
                   </p>
                 </div>
 
-                <div className="border-y border-current/10 py-4 tabular-nums">
-                  <span className="text-4xl font-black font-mono tracking-tight">{plan.price}</span>
+                <div
+                  className={`py-5 border-y flex items-baseline gap-2 ${
+                    plan.highlighted ? 'border-white/12' : 'border-[#161618]/10'
+                  }`}
+                >
+                  <span className="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight">
+                    {plan.price}
+                  </span>
                   <span
-                    className={`text-xs ml-2 ${
-                      plan.isPopular ? 'text-stone-400' : 'text-stone-500'
+                    className={`text-xs font-mono ${
+                      plan.highlighted ? 'text-stone-400' : 'text-[#161618]/60'
                     }`}
                   >
                     / {plan.period}
                   </span>
                 </div>
 
-                {/* Features */}
-                <ul className="space-y-3 text-xs">
-                  {plan.features.map((feat, fIdx) => (
-                    <li key={fIdx} className="flex items-start gap-2.5">
-                      <div
-                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                          plan.isPopular
-                            ? 'bg-[#C09A18] text-[#1A1A1E]'
-                            : 'bg-emerald-100 text-emerald-800'
+                <ul className="space-y-3 text-xs sm:text-sm">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <span
+                        className={`font-mono font-bold shrink-0 ${
+                          plan.highlighted ? 'text-[#F2D17B]' : 'text-[#8C6D0F]'
                         }`}
                       >
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </div>
-                      <span className={plan.isPopular ? 'text-stone-200' : 'text-[#1A1A1E]/80'}>
-                        {feat}
+                        —
+                      </span>
+                      <span
+                        className={
+                          plan.highlighted ? 'text-stone-200' : 'text-[#161618]/85'
+                        }
+                      >
+                        {feature}
                       </span>
                     </li>
                   ))}
@@ -148,16 +182,13 @@ export function LandingPricing() {
               <div className="pt-8">
                 <Button
                   asChild
-                  className={`w-full h-12 rounded-xl text-xs font-bold uppercase tracking-wider gap-2 shadow-xs cursor-pointer ${
-                    plan.isPopular
-                      ? 'bg-[#C09A18] hover:bg-[#A88410] text-[#1A1A1E]'
-                      : 'bg-[#1A1A1E] hover:bg-[#2D2A26] text-white'
+                  className={`w-full h-12 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                    plan.highlighted
+                      ? 'bg-[#C09A18] hover:bg-[#D4AD24] text-[#161618]'
+                      : 'bg-[#161618] hover:bg-[#2A2A2E] text-white'
                   }`}
                 >
-                  <Link href={plan.ctaHref}>
-                    <span>{plan.ctaText}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <Link href={plan.ctaHref}>{plan.ctaText}</Link>
                 </Button>
               </div>
             </div>

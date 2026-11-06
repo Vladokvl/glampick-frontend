@@ -25,7 +25,9 @@ import {
   Layers,
   CreditCard,
   Loader2,
+  Link,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 export type Order = OrderResponse;
 
@@ -34,6 +36,7 @@ export interface OrderDetailModalProps {
   onOpenChange: (open: boolean) => void;
   order: Order | null;
   onConfirmOrder?: (orderId: string) => Promise<void>;
+  onMarkPaid?: (orderId: string) => Promise<void> | void;
   onCancelOrder?: (orderId: string) => Promise<void>;
   onOpenAddService?: (order: Order) => void;
   onApproveRefund?: (orderId: string) => Promise<void> | void;
@@ -91,6 +94,7 @@ export function OrderDetailModal({
   onOpenChange,
   order,
   onConfirmOrder,
+  onMarkPaid,
   onCancelOrder,
   onOpenAddService,
   onApproveRefund,
@@ -590,6 +594,38 @@ export function OrderDetailModal({
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 cursor-pointer"
               >
                 Відхилити запит
+              </button>
+            )}
+
+            {/* Copy payment link */}
+            {!isCancelled && order.paymentStatus !== 'PAID' && (order.publicToken || order.cancellationSecretToken) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const token = order.publicToken || order.cancellationSecretToken;
+                  const payUrl = `${window.location.origin}/booking/${token}?pay=true`;
+                  navigator.clipboard.writeText(payUrl);
+                  toast.success('Посилання на оплату скопійовано! Надішліть його гостю.');
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C09A18]/40 bg-[#C09A18]/10 px-4 py-2.5 text-sm font-semibold text-[#8F7210] hover:bg-[#C09A18]/20 transition-colors cursor-pointer"
+              >
+                <Link className="h-4 w-4 text-[#C09A18]" />
+                Скопіювати посилання на оплату
+              </button>
+            )}
+
+            {/* Mark paid manually */}
+            {!isCancelled && order.paymentStatus !== 'PAID' && onMarkPaid && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await onMarkPaid(order.id);
+                  onOpenChange(false);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#1A1A1E]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1A1E] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+              >
+                <CreditCard className="h-4 w-4 text-[#C09A18]" />
+                Підтвердити оплату (Готівка / IBAN)
               </button>
             )}
 

@@ -124,6 +124,28 @@ export default function GuestBookingTicketPage() {
     }
   }, [stayDates, selectedUpsellDate]);
 
+  // Автоматичне підтвердження після успішного повернення з WayForPay
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentStatus = urlParams.get('payment');
+
+    if (paymentStatus === 'wfp_success' && ord && ord.status === 'PENDING_PAYMENT') {
+      const confirmPayment = async () => {
+        try {
+          await paymentsApi.simulateMockSuccess(ord.id);
+          toast.success('Оплату через WayForPay успішно здійснено! Бронювання підтверджено.');
+          await refetch();
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, '', newUrl);
+        } catch (err: any) {
+          toast.error('Помилка оновлення статусу оплати: ' + (err?.message || 'спробуйте ще раз'));
+        }
+      };
+      confirmPayment();
+    }
+  }, [ord, refetch]);
+
   // Перевірка політики скасування
   const cancellationCheck = useMemo(() => {
     if (!ord) return { canCancel: false, freeHours: 24, policyText: null };
@@ -206,13 +228,28 @@ export default function GuestBookingTicketPage() {
     }
   };
 
+  const handlePayViaWayForPay = async () => {
+    if (!ord) return;
+    setIsPaying(true);
+    try {
+      const res = await paymentsApi.initiate(ord.id, 'WAYFORPAY');
+      if (res.checkoutUrl) {
+        window.location.href = res.checkoutUrl;
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Помилка ініціалізації WayForPay';
+      toast.error(Array.isArray(msg) ? msg[0] : msg);
+      setIsPaying(false);
+    }
+  };
+
   const handlePayViaMonobank = async () => {
     if (!ord) return;
     try {
       const res = await paymentsApi.initiate(ord.id, 'MONOBANK');
       if (res.checkoutUrl) window.location.href = res.checkoutUrl;
     } catch {
-      toast.info('У тестовому режимі скористайтеся кнопкою симуляції оплати.');
+      toast.info('У тестовому режимі скористайтеся кнопкою оплати через WayForPay або швидкою симуляцією.');
     }
   };
 
@@ -318,9 +355,21 @@ export default function GuestBookingTicketPage() {
       )}
 
       <div className="mb-6 flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={() => router.push('/')} className="gap-2 text-stone-600">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            const locId = (ord as any).locationId || ord.location?.id;
+            if (locId) {
+              router.push(`/locations/${locId}`);
+            } else {
+              router.push('/');
+            }
+          }}
+          className="gap-2 text-stone-600 hover:text-stone-900 cursor-pointer"
+        >
           <ArrowLeft className="h-4 w-4" />
-          На головну
+          {ord.location?.name ? `До комплексу ${ord.location.name}` : 'На головну'}
         </Button>
 
         <Button
@@ -348,7 +397,7 @@ export default function GuestBookingTicketPage() {
                 Електронний квиток гостя
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-                Замовлення #{ord.id}
+                Замовлення #{ord.id.slice(0, 8).toUpperCase()}
               </h1>
             </div>
             <div>{getStatusBadge(ord.status)}</div>
@@ -364,20 +413,22 @@ export default function GuestBookingTicketPage() {
             <div>
               <span className="text-xs text-stone-500 font-semibold uppercase tracking-wider">Комплекс</span>
               <h2 className="text-lg font-bold text-stone-900 mt-0.5">
-                {ord.location?.name || 'Карпатський Релакс Глемпінг'}
+                {ord.location?.name || 'Обраний комплекс'}
               </h2>
               <p className="text-xs text-stone-600 flex items-center gap-1 mt-1">
                 <MapPin className="h-3.5 w-3.5 text-emerald-800" />
-                {ord.location?.address}, {ord.location?.city}
+                {ord.location?.address}{ord.location?.city ? `, ${ord.location.city}` : ''}
               </p>
             </div>
 
             {ord.location?.phone && (
               <div className="sm:text-right">
                 <span className="text-xs text-stone-500">Контакт адміністратора:</span>
-                <p className="font-bold text-stone-900 flex items-center sm:justify-end gap-1 text-sm mt-0.5">
+                <p className="font-bold text-stone-900 flex items-center sm:justify-end gap-1.5 text-sm mt-0.5">
                   <Phone className="h-3.5 w-3.5 text-emerald-800" />
-                  {ord.location.phone}
+                  <a href={`tel:${ord.location.phone}`} className="hover:underline hover:text-amber-800 transition-colors">
+                    {ord.location.phone}
+                  </a>
                 </p>
               </div>
             )}
@@ -462,6 +513,7 @@ export default function GuestBookingTicketPage() {
         payNowAmount={ord.depositAmount || Number(ord.totalPrice)}
         isPaying={isPaying}
         onSimulateMockPayment={handleSimulateMockPayment}
+        onPayViaWayForPay={handlePayViaWayForPay}
         onPayViaMonobank={handlePayViaMonobank}
       />
     </div>

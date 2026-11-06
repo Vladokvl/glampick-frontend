@@ -141,10 +141,23 @@ export const ServiceFormModal: React.FC<ServiceFormModalProps> = ({
       setValue('basePrice', 1800);
       setValue('durationMinutes', 120);
       setValue('pricePerExtraHour', 450);
+      setValue('capacityMax', 8);
       setValue('bufferBeforeMin', 60);
       setValue('bufferAfterMin', 30);
       setSlotMode('FIXED_SLOTS');
       setFixedSlots(['11:00', '15:00', '19:00']);
+      setAutoCreateAsset(true);
+    } else if (type === 'BBQ') {
+      setValue('name', 'Альтанка з мангалом');
+      setValue('category', 'BBQ');
+      setValue('basePrice', 1000);
+      setValue('durationMinutes', 180);
+      setValue('pricePerExtraHour', 300);
+      setValue('capacityMax', 12);
+      setValue('bufferBeforeMin', 15);
+      setValue('bufferAfterMin', 30);
+      setValue('slotStepMinutes', 60);
+      setSlotMode('DYNAMIC_STEP');
       setAutoCreateAsset(true);
     }
     toast.info('Пресет застосовано');

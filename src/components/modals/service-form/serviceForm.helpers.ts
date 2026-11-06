@@ -5,9 +5,11 @@ export const CATEGORIES: { value: ServiceCategory; label: string }[] = [
   { value: 'HOT_TUB', label: 'Чан на дровах' },
   { value: 'JACUZZI', label: 'Джакузі / Купіль' },
   { value: 'SAUNA', label: 'Сауна / Лазня' },
-  { value: 'BBQ', label: 'Мангальна зона' },
-  { value: 'MASSAGE', label: 'Масаж' },
-  { value: 'OTHER', label: 'Інше' },
+  { value: 'BBQ', label: 'Альтанка / Зона BBQ' },
+  { value: 'TERRACE', label: 'Панорамна тераса' },
+  { value: 'MASSAGE', label: 'Масаж / SPA' },
+  { value: 'HOOKAH', label: 'Кальян' },
+  { value: 'OTHER', label: 'Інша послуга' },
 ];
 
 export const PRESET_HOURS = [

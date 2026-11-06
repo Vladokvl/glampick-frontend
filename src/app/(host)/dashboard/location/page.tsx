@@ -15,6 +15,9 @@ import {
   ShieldCheck,
   CheckCircle2,
   Info,
+  Star,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHostLocation } from '@/hooks/useHostLocation';
@@ -23,6 +26,8 @@ import { UploadImagesModal } from '@/components/modals/UploadImagesModal';
 import { CreateLocationModal } from '@/components/modals/CreateLocationModal';
 import { UpdateLocationDto } from '@/lib/types';
 import { Button } from '@/components/ui/button';
+
+const WORK_HOURS = Array.from({ length: 17 }, (_, i) => i + 7); // 07:00 .. 23:00
 
 export default function HostLocationPage() {
   const {
@@ -36,7 +41,6 @@ export default function HostLocationPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [newImageUrl, setNewImageUrl] = useState('');
 
   // Form state
   const [formData, setFormData] = useState({
@@ -45,8 +49,10 @@ export default function HostLocationPage() {
     address: '',
     phone: '',
     description: '',
+    isPublished: true,
     workStartHour: 9,
     workEndHour: 21,
+    allowOnlineBooking: true,
     allowManualBooking: false,
     allowDeposit: false,
     depositPercent: 30,
@@ -62,8 +68,10 @@ export default function HostLocationPage() {
         address: location.address || '',
         phone: location.phone || '',
         description: location.description || '',
+        isPublished: location.isPublished ?? true,
         workStartHour: location.workStartHour ?? 9,
         workEndHour: location.workEndHour ?? 21,
+        allowOnlineBooking: location.allowOnlineBooking ?? true,
         allowManualBooking: Boolean(location.allowManualBooking),
         allowDeposit: Boolean(location.allowDeposit),
         depositPercent: location.depositPercent ?? 30,
@@ -73,18 +81,31 @@ export default function HostLocationPage() {
   }, [location]);
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
-    if (type === 'number') {
+    if (type === 'number' || name === 'workStartHour' || name === 'workEndHour') {
       setFormData((prev) => ({ ...prev, [name]: Number(value) }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
-  const handleToggleChange = (name: 'allowManualBooking' | 'allowDeposit') => {
+  const handleToggleChange = (
+    name: 'allowOnlineBooking' | 'allowManualBooking' | 'allowDeposit' | 'isPublished'
+  ) => {
     setFormData((prev) => ({ ...prev, [name]: !prev[name] }));
+  };
+
+  const handleSetMainImage = (indexToPromote: number) => {
+    if (indexToPromote <= 0) return;
+    setFormData((prev) => {
+      const next = [...prev.images];
+      const [promoted] = next.splice(indexToPromote, 1);
+      next.unshift(promoted);
+      return { ...prev, images: next };
+    });
+    toast.success('Головне фото (обкладинку) змінено');
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
@@ -92,23 +113,6 @@ export default function HostLocationPage() {
       ...prev,
       images: prev.images.filter((_, idx) => idx !== indexToRemove),
     }));
-  };
-
-  const handleAddImageUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newImageUrl.trim();
-    if (!trimmed) return;
-    try {
-      new URL(trimmed);
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, trimmed],
-      }));
-      setNewImageUrl('');
-      toast.success('Фото додано до списку');
-    } catch {
-      toast.error('Будь ласка, вкажіть коректне URL-посилання на зображення');
-    }
   };
 
   const handleUploadedImages = (urls: string[]) => {
@@ -121,7 +125,7 @@ export default function HostLocationPage() {
     }
   };
 
-  const handleSubmit = async (e?: React.FormEvent) => {
+  const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!locationId) {
       toast.error('Не вибрано активний комплекс');
@@ -158,8 +162,10 @@ export default function HostLocationPage() {
         address: formData.address.trim(),
         phone: formData.phone.trim(),
         description: formData.description.trim(),
+        isPublished: formData.isPublished,
         workStartHour: formData.workStartHour,
         workEndHour: formData.workEndHour,
+        allowOnlineBooking: formData.allowOnlineBooking,
         allowManualBooking: formData.allowManualBooking,
         allowDeposit: formData.allowDeposit,
         depositPercent: formData.depositPercent,
@@ -227,14 +233,18 @@ export default function HostLocationPage() {
             <h1 className="text-3xl font-extrabold tracking-tight text-[#1A1A1E]">
               Налаштування комплексу
             </h1>
-            {location?.isPublished && (
+            {formData.isPublished ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#C09A18]/15 text-[#8F7210] border border-[#C09A18]/30">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Опубліковано
+                <CheckCircle2 className="w-3.5 h-3.5" /> Опубліковано на вітрині
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-700 border border-stone-300">
+                <EyeOff className="w-3.5 h-3.5" /> Приховано (чернетка)
               </span>
             )}
           </div>
           <p className="text-sm text-stone-600 mt-1">
-            Керування контактними даними, правилами бронювання та фотографіями локації
+            Керування контактними даними, правилами бронювання та фотографіями бази відпочинку
           </p>
         </div>
 
@@ -251,7 +261,7 @@ export default function HostLocationPage() {
           <Button
             type="button"
             variant="ochre"
-            onClick={() => handleSubmit()}
+            onClick={() => handleSave()}
             disabled={isSaving}
             className="rounded-xl"
           >
@@ -265,20 +275,56 @@ export default function HostLocationPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8">
+      <form onSubmit={handleSave} className="space-y-8">
         {/* 1. Editable Complex Profile Card */}
         <div className="bg-white rounded-2xl border border-[#1A1A1E]/10 p-6 md:p-8 shadow-xs space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#1A1A1E]/10">
-            <div className="w-10 h-10 rounded-xl bg-[#1A1A1E] text-[#C09A18] flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1A1A1E]/10">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#1A1A1E] text-[#C09A18] flex items-center justify-center">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-[#1A1A1E]">
+                  Основна інформація
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Ці дані відображаються гостям у каталозі, шапці комплексу та підтвердженнях бронювань
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-[#1A1A1E]">
-                Основна інформація
-              </h2>
-              <p className="text-xs text-stone-500">
-                Ці дані відображаються гостям у шапці локації та підтвердженнях бронювань
-              </p>
+
+            {/* Publication Status Toggle */}
+            <div className="flex items-center justify-between sm:justify-end gap-3 bg-[#F5F5F7] px-4 py-2.5 rounded-xl border border-[#1A1A1E]/10">
+              <div className="flex items-center gap-2">
+                {formData.isPublished ? (
+                  <Eye className="w-4 h-4 text-[#C09A18]" />
+                ) : (
+                  <EyeOff className="w-4 h-4 text-stone-400" />
+                )}
+                <div className="text-xs">
+                  <span className="font-bold text-[#1A1A1E] block">
+                    {formData.isPublished ? 'Опубліковано на вітрині' : 'Приховано (чернетка)'}
+                  </span>
+                  <span className="text-[11px] text-stone-500">
+                    {formData.isPublished ? 'Комплекс відкритий для бронювання' : 'Не відображається в каталозі'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={formData.isPublished}
+                onClick={() => handleToggleChange('isPublished')}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#C09A18]/30 ${
+                  formData.isPublished ? 'bg-[#C09A18]' : 'bg-stone-300'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                    formData.isPublished ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
           </div>
 
@@ -288,7 +334,7 @@ export default function HostLocationPage() {
                 htmlFor="name"
                 className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5"
               >
-                Назва відпочинкового комплексу *
+                Назва відпочинкового комплексу / бази відпочинку *
               </label>
               <input
                 id="name"
@@ -297,7 +343,7 @@ export default function HostLocationPage() {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
-                placeholder="напр., Green Rock Glamping Resort"
+                placeholder="напр., Заміський комплекс «Лісова Тиша» або Садиба «Карпати»"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white placeholder:text-stone-400 font-medium"
               />
             </div>
@@ -375,7 +421,7 @@ export default function HostLocationPage() {
                 rows={4}
                 value={formData.description}
                 onChange={handleInputChange}
-                placeholder="Розкажіть про філософію вашого глемпінгу, природу, атмосферу та зручності..."
+                placeholder="Розкажіть про особливості вашої бази відпочинку, котеджі, територію, природу навколо та зручності для гостей..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white placeholder:text-stone-400 leading-relaxed"
               />
             </div>
@@ -406,7 +452,7 @@ export default function HostLocationPage() {
                 <span>Робочий діапазон комплексу</span>
               </div>
               <p className="text-xs text-stone-500 leading-relaxed">
-                Визначає доступні слоти для бронювання чанів, саун та зон відпочинку (години 0–23).
+                Визначає доступні слоти для бронювання чанів, лазень, альтанок та інших погодинних послуг.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
@@ -414,36 +460,42 @@ export default function HostLocationPage() {
                     htmlFor="workStartHour"
                     className="block text-xs font-semibold text-stone-600 mb-1"
                   >
-                    Початок роботи (год)
+                    Початок роботи
                   </label>
-                  <input
+                  <select
                     id="workStartHour"
                     name="workStartHour"
-                    type="number"
-                    min="0"
-                    max="23"
                     value={formData.workStartHour}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white tabular-nums font-bold"
-                  />
+                    className="w-full px-3 py-2 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white tabular-nums font-bold cursor-pointer"
+                  >
+                    {WORK_HOURS.map((h) => (
+                      <option key={h} value={h}>
+                        {String(h).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label
                     htmlFor="workEndHour"
                     className="block text-xs font-semibold text-stone-600 mb-1"
                   >
-                    Кінець роботи (год)
+                    Кінець роботи
                   </label>
-                  <input
+                  <select
                     id="workEndHour"
                     name="workEndHour"
-                    type="number"
-                    min="0"
-                    max="23"
                     value={formData.workEndHour}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white tabular-nums font-bold"
-                  />
+                    className="w-full px-3 py-2 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white tabular-nums font-bold cursor-pointer"
+                  >
+                    {WORK_HOURS.map((h) => (
+                      <option key={h} value={h}>
+                        {String(h).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -508,17 +560,48 @@ export default function HostLocationPage() {
               </div>
             </div>
 
+            {/* Online Payment Toggle */}
+            <div className="md:col-span-2 bg-[#F5F5F7] p-5 rounded-2xl border border-[#1A1A1E]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-[#C09A18]" />
+                  <span className="text-sm font-bold text-[#1A1A1E]">
+                    Миттєва онлайн-оплата карткою
+                  </span>
+                </div>
+                <p className="text-xs text-stone-500 max-w-xl">
+                  Якщо увімкнено, гості можуть оплатити замовлення онлайн (WayForPay/Monobank) під час чекауту.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={formData.allowOnlineBooking}
+                onClick={() => handleToggleChange('allowOnlineBooking')}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#C09A18]/30 ${
+                  formData.allowOnlineBooking ? 'bg-[#C09A18]' : 'bg-stone-300'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                    formData.allowOnlineBooking ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
             {/* Manual Confirmation Toggle */}
             <div className="md:col-span-2 bg-[#F5F5F7] p-5 rounded-2xl border border-[#1A1A1E]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#C09A18]" />
                   <span className="text-sm font-bold text-[#1A1A1E]">
-                    Ручне підтвердження нових бронювань
+                    Бронювання за запитом (без обов'язкової онлайн-оплати)
                   </span>
                 </div>
                 <p className="text-xs text-stone-500 max-w-xl">
-                  Якщо увімкнено, замовлення потрапляють у статус очікування підтвердження господарем перед оплатою чи остаточним блокуванням календаря.
+                  Якщо увімкнено, гості можуть надіслати заявку на бронювання без сплати коштів на сайті, а ви підтверджуєте замовлення вручну або скидаєте посилання на оплату.
                 </p>
               </div>
 
@@ -565,26 +648,7 @@ export default function HostLocationPage() {
               className="gap-2 rounded-xl border-[#1A1A1E]/15"
             >
               <Plus className="w-4 h-4 text-[#C09A18]" />
-              <span>Завантажити фото з файлу</span>
-            </Button>
-          </div>
-
-          {/* Quick Add URL form */}
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <input
-              type="url"
-              value={newImageUrl}
-              onChange={(e) => setNewImageUrl(e.target.value)}
-              placeholder="Або вставте пряме посилання на зображення (https://...)"
-              className="flex-1 w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/25 outline-none transition text-sm text-[#1A1A1E] bg-white placeholder:text-stone-400"
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleAddImageUrl}
-              className="w-full sm:w-auto rounded-xl shrink-0"
-            >
-              Додати URL
+              <span>Додати фото (файли або URL)</span>
             </Button>
           </div>
 
@@ -619,11 +683,22 @@ export default function HostLocationPage() {
                       Головна
                     </span>
                   )}
-                  <div className="absolute inset-0 bg-[#1A1A1E]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2">
+                  <div className="absolute inset-0 bg-[#1A1A1E]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleSetMainImage(index)}
+                        className="px-2.5 py-1.5 bg-[#1A1A1E]/90 hover:bg-[#C09A18] text-white hover:text-[#1A1A1E] rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all shadow-sm cursor-pointer"
+                        title="Зробити головним фото"
+                      >
+                        <Star className="w-3.5 h-3.5" />
+                        <span>Зробити головним</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(index)}
-                      className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-transform hover:scale-110 shadow-sm"
+                      className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-transform hover:scale-110 shadow-sm cursor-pointer"
                       title="Видалити це фото"
                     >
                       <Trash2 className="w-4 h-4" />

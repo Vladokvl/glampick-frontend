@@ -118,6 +118,10 @@ export default function AccommodationsPage() {
     setIsDeleteModalOpen(true);
   };
 
+  const activeAccommodation =
+    accommodations.find((a) => a.id === selectedAccommodation?.id) ||
+    selectedAccommodation;
+
   if (isLocationLoading || isAccLoading) {
     return (
       <div className="space-y-6 max-w-7xl mx-auto">
@@ -166,7 +170,7 @@ export default function AccommodationsPage() {
             </Badge>
           </h1>
           <p className="text-sm text-stone-600 mt-1">
-            Керуйте житловими одиницями вашої локації (будиночки, шале, куполи, сфери)
+            Керуйте житловими одиницями вашого комплексу (котеджі, будиночки, шале, номери)
           </p>
         </div>
         <Button onClick={handleCreate} variant="ochre" className="gap-2 rounded-xl shadow-xs">
@@ -182,7 +186,7 @@ export default function AccommodationsPage() {
           </div>
           <h3 className="text-lg font-bold text-[#1A1A1E]">Ще немає доданого житла</h3>
           <p className="text-sm text-stone-600 max-w-xs mx-auto mb-6 mt-1">
-            Додайте своє перше помешкання (будиночок, купол чи номер), щоб почати приймати бронювання.
+            Додайте своє перше помешкання (котедж, будиночок, шале чи номер), щоб почати приймати бронювання.
           </p>
           <Button onClick={handleCreate} variant="ochre" className="rounded-xl">
             Створити перше помешкання
@@ -308,7 +312,7 @@ export default function AccommodationsPage() {
                             variant="secondary" 
                             className="text-[10px] font-medium py-0.5 px-2 bg-[#F5F5F7] text-[#1A1A1E] border border-[#1A1A1E]/10"
                           >
-                            {link.service?.name}: {link.isFreeWithStay ? 'Безкоштовно' : `${link.specialPrice || link.service?.price} ₴`}
+                            {link.service?.name}: {link.isFreeWithStay ? 'Безкоштовно' : `${link.specialPrice ?? link.service?.price ?? (link.service as any)?.basePrice ?? 0} ₴`}
                           </Badge>
                         ))
                       ) : (
@@ -338,7 +342,7 @@ export default function AccommodationsPage() {
           isOpen={isFormOpen}
           onClose={() => setIsFormOpen(false)}
           locationId={activeLocationId}
-          accommodation={selectedAccommodation}
+          accommodation={activeAccommodation}
           isDuplicate={isDuplicate}
           pricingTemplates={pricingTemplates}
           sharedAssets={sharedAssets}
@@ -348,12 +352,12 @@ export default function AccommodationsPage() {
         />
       )}
 
-      {isLinkModalOpen && selectedAccommodation && (
+      {isLinkModalOpen && activeAccommodation && (
         <LinkServiceToAccommodationModal
           isOpen={isLinkModalOpen}
           onClose={() => setIsLinkModalOpen(false)}
-          accommodation={selectedAccommodation}
-          accommodationId={selectedAccommodation.id}
+          accommodation={activeAccommodation}
+          accommodationId={activeAccommodation.id}
           locationId={activeLocationId}
           onSuccess={() => {
             queryClient.invalidateQueries({ queryKey: ['admin-accommodations'] });
@@ -365,12 +369,12 @@ export default function AccommodationsPage() {
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => {
-          if (selectedAccommodation) {
-            deleteMutation.mutate(selectedAccommodation.id);
+          if (activeAccommodation) {
+            deleteMutation.mutate(activeAccommodation.id);
           }
         }}
-        title="Видалити будиночок?"
-        description={`Ви впевнені, що хочете видалити "${selectedAccommodation?.name}"? Цю дію неможливо скасувати.`}
+        title="Видалити помешкання?"
+        description={`Ви впевнені, що хочете видалити "${activeAccommodation?.name}"? Цю дію неможливо скасувати.`}
         isLoading={deleteMutation.isPending}
       />
     </div>

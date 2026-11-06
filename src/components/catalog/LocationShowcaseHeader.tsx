@@ -33,10 +33,12 @@ export function LocationShowcaseHeader({
             <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#1A1A1E]">
               {location.name}
             </span>
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-[#1A1A1E]/50 truncate max-w-[200px] sm:max-w-none">
-              <MapPin className="w-3 h-3 text-[#C09A18] shrink-0" />
-              <span>{location.city || 'Карпати'}</span>
-            </span>
+            {location.city && (
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-[#1A1A1E]/50 truncate max-w-[200px] sm:max-w-none">
+                <MapPin className="w-3 h-3 text-[#C09A18] shrink-0" />
+                <span>{location.city}</span>
+              </span>
+            )}
           </div>
         </div>
 
@@ -89,11 +91,11 @@ export function LocationShowcaseHeader({
               asChild
               variant="outline"
               size="sm"
-              className="hidden sm:inline-flex gap-1.5 border-[#1A1A1E]/15 hover:border-[#C09A18] text-[#1A1A1E] rounded-xl text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 border-[#1A1A1E]/15 hover:border-[#C09A18] text-[#1A1A1E] rounded-xl text-xs font-semibold px-2.5 sm:px-3 cursor-pointer"
             >
-              <a href={`tel:${location.phone}`}>
+              <a href={`tel:${location.phone}`} title={`Зателефонувати: ${location.phone}`}>
                 <Phone className="h-3.5 w-3.5 text-[#C09A18]" />
-                <span className="tabular-nums">{location.phone}</span>
+                <span className="hidden sm:inline tabular-nums">{location.phone}</span>
               </a>
             </Button>
           )}

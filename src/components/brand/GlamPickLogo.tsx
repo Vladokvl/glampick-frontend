@@ -6,7 +6,7 @@ import Link from 'next/link';
 export interface GlamPickLogoProps {
   variant?: 'full' | 'icon';
   tone?: 'basalt' | 'ochre' | 'white' | 'current';
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   subtitle?: string;
   href?: string;
   className?: string;
@@ -28,10 +28,11 @@ export function GlamPickLogo({
   }[tone];
 
   const sizeConfigs = {
-    sm: { iconSize: 'h-6 w-6', textClass: 'text-base', subClass: 'text-[9px]' },
-    md: { iconSize: 'h-8 w-8', textClass: 'text-xl', subClass: 'text-[11px]' },
-    lg: { iconSize: 'h-10 w-10', textClass: 'text-2xl', subClass: 'text-xs' },
-    xl: { iconSize: 'h-14 w-14', textClass: 'text-4xl', subClass: 'text-sm' },
+    sm: { iconSize: 'h-6 w-6', textClass: 'text-base', subClass: 'text-[9px]', gapClass: 'gap-2' },
+    md: { iconSize: 'h-8 w-8', textClass: 'text-xl', subClass: 'text-[11px]', gapClass: 'gap-2.5' },
+    lg: { iconSize: 'h-10 w-10', textClass: 'text-2xl', subClass: 'text-xs', gapClass: 'gap-2.5' },
+    xl: { iconSize: 'h-14 w-14', textClass: 'text-4xl', subClass: 'text-sm', gapClass: 'gap-3.5' },
+    '2xl': { iconSize: 'h-20 w-20', textClass: 'text-5xl', subClass: 'text-base', gapClass: 'gap-4' },
   }[size];
 
   const markSvg = (
@@ -70,7 +71,7 @@ export function GlamPickLogo({
   );
 
   const content = (
-    <div className={`inline-flex items-center gap-2.5 ${toneClasses} ${className}`}>
+    <div className={`inline-flex items-center ${sizeConfigs.gapClass} ${toneClasses} ${className}`}>
       {markSvg}
       {variant === 'full' && (
         <div className="flex flex-col">

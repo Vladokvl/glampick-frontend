@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Clock, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Clock, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { Service } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { formatPrice, formatDuration } from '@/lib/utils';
@@ -15,7 +15,13 @@ interface ServicesSectionProps {
 }
 
 export function ServicesSection({ services, locationId }: ServicesSectionProps) {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
   if (!services || services.length === 0) return null;
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="services" className="mt-16 scroll-mt-24">
@@ -93,9 +99,29 @@ export function ServicesSection({ services, locationId }: ServicesSectionProps) 
                     {srv.name}
                   </h3>
                   {srv.description && (
-                    <p className="mt-2 text-xs text-[#1A1A1E]/70 leading-relaxed line-clamp-3">
-                      {srv.description}
-                    </p>
+                    <div className="mt-2 space-y-1">
+                      <p
+                        className={`text-xs text-[#1A1A1E]/70 leading-relaxed transition-all ${
+                          !expandedIds[srv.id] ? 'line-clamp-3' : ''
+                        }`}
+                      >
+                        {srv.description}
+                      </p>
+                      {srv.description.length > 120 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpand(srv.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C09A18] hover:text-[#8C6D0F] transition-colors cursor-pointer"
+                        >
+                          <span>{expandedIds[srv.id] ? 'Згорнути' : 'Читати далі'}</span>
+                          {expandedIds[srv.id] ? (
+                            <ChevronUp className="w-3 h-3" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3" />
+                          )}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
 

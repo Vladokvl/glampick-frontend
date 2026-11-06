@@ -173,6 +173,7 @@ export interface Location {
   workStartHour?: number;
   workEndHour?: number;
   maxDaysInAdvance?: number;
+  allowOnlineBooking?: boolean;
   allowManualBooking: boolean;
   allowDeposit: boolean;
   depositPercent: number;
@@ -208,6 +209,7 @@ export interface CreateLocationDto {
   workStartHour?: number;
   workEndHour?: number;
   maxDaysInAdvance?: number;
+  allowOnlineBooking?: boolean;
   allowManualBooking?: boolean;
   allowDeposit?: boolean;
   depositPercent?: number;
@@ -220,12 +222,14 @@ export type UpdateLocationDto = Partial<CreateLocationDto>;
 
 export interface AccommodationServiceLink {
   id: string;
-  accommodationId: string;
+  accommodationId?: string;
   serviceId: string;
+  name?: string;
+  category?: string;
   specialPrice?: number | null;
   isFreeWithStay: boolean;
-  isExclusiveToGuests: boolean;
-  isUnlimitedTime: boolean;
+  isExclusiveToGuests?: boolean;
+  isUnlimitedTime?: boolean;
   service?: Service;
 }
 
@@ -461,6 +465,7 @@ export interface PricingCalculationResponse {
 // Orders
 export interface CheckoutConfig {
   locationId: string;
+  allowOnlineBooking?: boolean;
   allowManualBooking: boolean;
   allowDeposit: boolean;
   depositPercent: number;
@@ -525,6 +530,23 @@ export interface CreateOrderDto {
   guestCount?: number;
   services?: CreateOrderServiceDto[];
   items?: CreateOrderItem[];
+}
+
+export interface CreateManualOrderDto {
+  guestName: string;
+  guestPhone: string;
+  guestEmail?: string;
+  notes?: string;
+  accommodationId?: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  guestCount?: number;
+  serviceId?: string;
+  serviceDate?: string;
+  serviceTime?: string;
+  totalPrice: number;
+  paymentStatus?: 'PAID' | 'UNPAID';
+  status?: 'CONFIRMED' | 'PENDING_CONFIRMATION';
 }
 
 export interface AddAdminOrderItemDto {

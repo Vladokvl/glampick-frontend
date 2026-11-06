@@ -85,7 +85,7 @@ export function CheckoutForm({
           </div>
           <div>
             <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Email (для квитка)
+              Email (необов’язково, для квитка)
             </label>
             <Input
               type="email"
@@ -111,63 +111,72 @@ export function CheckoutForm({
       </div>
 
       {/* 2. Booking Type */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-stone-900">2. Спосіб підтвердження</h2>
+      {(() => {
+        const allowOnline = config?.allowOnlineBooking !== false;
+        const allowManual = Boolean(config?.allowManualBooking);
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label
-            className={`flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${
-              bookingType === 'ONLINE_PAYMENT'
-                ? 'border-emerald-800 bg-emerald-50/50 shadow-xs'
-                : 'border-stone-200 hover:bg-stone-50'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                <CreditCard className="h-4 w-4 text-emerald-800" />
-                Миттєва онлайн-оплата
-              </span>
-              <input
-                type="radio"
-                name="bookingType"
-                checked={bookingType === 'ONLINE_PAYMENT'}
-                onChange={() => setBookingType('ONLINE_PAYMENT')}
-                className="text-emerald-800"
-              />
+        return (
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-stone-900">2. Спосіб оформлення</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {allowOnline && (
+                <label
+                  className={`flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${
+                    bookingType === 'ONLINE_PAYMENT'
+                      ? 'border-emerald-800 bg-emerald-50/50 shadow-xs'
+                      : 'border-stone-200 hover:bg-stone-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                      <CreditCard className="h-4 w-4 text-emerald-800" />
+                      Миттєва онлайн-оплата
+                    </span>
+                    <input
+                      type="radio"
+                      name="bookingType"
+                      checked={bookingType === 'ONLINE_PAYMENT'}
+                      onChange={() => setBookingType('ONLINE_PAYMENT')}
+                      className="text-emerald-800"
+                    />
+                  </div>
+                  <p className="text-xs text-stone-500 leading-snug">
+                    Слот бронюється одразу. Безпечна оплата банківською карткою онлайн.
+                  </p>
+                </label>
+              )}
+
+              {allowManual && (
+                <label
+                  className={`flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${
+                    bookingType === 'MANUAL_CONFIRMATION'
+                      ? 'border-amber-700 bg-amber-50/50 shadow-xs'
+                      : 'border-stone-200 hover:bg-stone-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                      <PhoneCall className="h-4 w-4 text-amber-700" />
+                      Запит без оплати
+                    </span>
+                    <input
+                      type="radio"
+                      name="bookingType"
+                      checked={bookingType === 'MANUAL_CONFIRMATION'}
+                      onChange={() => setBookingType('MANUAL_CONFIRMATION')}
+                      className="text-amber-700"
+                    />
+                  </div>
+                  <p className="text-xs text-stone-500 leading-snug">
+                    Без оплати карткою зараз. Господар зв'яжеться з вами та надішле реквізити / посилання на оплату.
+                  </p>
+                </label>
+              )}
             </div>
-            <p className="text-xs text-stone-500 leading-snug">
-              Слот фіксується одразу. Оплата карткою через Monobank еквайринг хоста.
-            </p>
-          </label>
-
-          {config?.allowManualBooking && (
-            <label
-              className={`flex flex-col p-4 rounded-xl border cursor-pointer transition-all ${
-                bookingType === 'MANUAL_CONFIRMATION'
-                  ? 'border-amber-700 bg-amber-50/50 shadow-xs'
-                  : 'border-stone-200 hover:bg-stone-50'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                  <PhoneCall className="h-4 w-4 text-amber-700" />
-                  Підтвердження по телефону
-                </span>
-                <input
-                  type="radio"
-                  name="bookingType"
-                  checked={bookingType === 'MANUAL_CONFIRMATION'}
-                  onChange={() => setBookingType('MANUAL_CONFIRMATION')}
-                  className="text-amber-700"
-                />
-              </div>
-              <p className="text-xs text-stone-500 leading-snug">
-                Без попередньої оплати. Власник зв’яжеться з вами протягом години.
-              </p>
-            </label>
-          )}
-        </div>
-      </div>
+          </div>
+        );
+      })()}
 
       {/* 3. Payment Amount (Only if ONLINE_PAYMENT) */}
       {bookingType === 'ONLINE_PAYMENT' && (
@@ -260,7 +269,7 @@ export function CheckoutForm({
         type="submit"
         disabled={isSubmitting}
         size="lg"
-        className="w-full justify-center gap-2 text-base font-bold h-13"
+        className="w-full justify-center gap-2 text-base font-bold h-12 rounded-xl bg-[#161618] hover:bg-black text-white cursor-pointer shadow-md disabled:opacity-50"
       >
         <span>
           {bookingType === 'ONLINE_PAYMENT'

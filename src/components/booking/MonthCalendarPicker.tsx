@@ -27,6 +27,13 @@ export function MonthCalendarPicker({
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth() + 1); // 1-12
 
+  const now = new Date();
+  const currentRealYear = now.getFullYear();
+  const currentRealMonth = now.getMonth() + 1;
+  const isPastMonth =
+    currentYear < currentRealYear ||
+    (currentYear === currentRealYear && currentMonth <= currentRealMonth);
+
   // Отримання календаря на обраний місяць
   const { data: calendarData, isLoading } = useQuery({
     queryKey: ['calendar', accommodationId, currentYear, currentMonth],
@@ -34,21 +41,7 @@ export function MonthCalendarPicker({
       try {
         return await availabilityApi.getAccommodationCalendar(accommodationId, currentYear, currentMonth);
       } catch {
-        // Fallback: згенерувати дні місяця для демо/офлайн режиму
-        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
-        const days: CalendarDay[] = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const isWeekend = [0, 6].includes(new Date(currentYear, currentMonth - 1, d).getDay());
-          days.push({
-            date: dateStr,
-            isAvailable: d % 7 !== 0, // один день на тиждень симулюємо зайнятим
-            price: isWeekend ? 5500 : 4500,
-            minNights,
-            reason: d % 7 === 0 ? 'BOOKED' : undefined,
-          });
-        }
-        return { accommodationId, year: currentYear, month: currentMonth, days };
+        return { accommodationId, year: currentYear, month: currentMonth, days: [] };
       }
     },
   });
@@ -59,6 +52,7 @@ export function MonthCalendarPicker({
   ];
 
   const handlePrevMonth = () => {
+    if (isPastMonth) return;
     if (currentMonth === 1) {
       setCurrentMonth(12);
       setCurrentYear((y) => y - 1);
@@ -83,7 +77,10 @@ export function MonthCalendarPicker({
   const daysList = calendarData?.days || [];
 
   const handleDayClick = (day: CalendarDay) => {
-    if (!day.isAvailable) return;
+    const isChoosingCheckout = Boolean(
+      checkInDate && !checkOutDate && new Date(day.date) > new Date(checkInDate)
+    );
+    if (!day.isAvailable && !isChoosingCheckout) return;
 
     if (!checkInDate || (checkInDate && checkOutDate)) {
       // Перший клік — вибір дати заїзду
@@ -189,11 +186,16 @@ export function MonthCalendarPicker({
             buttonClasses += 'bg-stone-50 hover:bg-emerald-50 hover:border-emerald-300 text-stone-900 border-stone-100 cursor-pointer';
           }
 
+          const isClickableAsCheckout = Boolean(
+            checkInDate && !checkOutDate && new Date(day.date) > new Date(checkInDate)
+          );
+          const isBlocked = !day.isAvailable && !isClickableAsCheckout;
+
           return (
             <button
               key={day.date}
               type="button"
-              disabled={!day.isAvailable}
+              disabled={isBlocked}
               onClick={() => handleDayClick(day)}
               className={buttonClasses}
             >
@@ -205,6 +207,8 @@ export function MonthCalendarPicker({
                 <span className={`text-[10px] leading-tight ${selected ? 'text-emerald-100' : 'text-stone-500'}`}>
                   {formatPrice(day.price)}
                 </span>
+              ) : isClickableAsCheckout ? (
+                <span className="text-[9px] text-[#C09A18] font-bold">Виїзд</span>
               ) : (
                 <span className="text-[9px] text-stone-400">Зайнято</span>
               )}

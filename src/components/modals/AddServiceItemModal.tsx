@@ -80,6 +80,22 @@ export function AddServiceItemModal({
     }
   };
 
+  const handleStartTimeChange = (newStartTime: string) => {
+    setStartTime(newStartTime);
+    const found = availableServices.find((s) => s.id === selectedServiceId);
+    const duration = found?.durationMinutes || 120;
+    if (newStartTime) {
+      const start = new Date(newStartTime);
+      if (!isNaN(start.getTime())) {
+        const end = new Date(start.getTime() + duration * 60000);
+        const endIso = new Date(end.getTime() - end.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 16);
+        setEndTime(endIso);
+      }
+    }
+  };
+
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!orderId) return;
@@ -172,7 +188,7 @@ export function AddServiceItemModal({
               <Input
                 type="datetime-local"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => handleStartTimeChange(e.target.value)}
                 className="text-xs tabular-nums"
                 required
               />

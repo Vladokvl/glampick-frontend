@@ -1,98 +1,134 @@
 'use client';
 
 import React from 'react';
-import { Layers, Clock, AlertTriangle, CheckCircle2, ShieldOff, ShieldCheck, DollarSign } from 'lucide-react';
+
+interface ScenarioItem {
+  number: string;
+  tag: string;
+  title: string;
+  withoutSystem: string;
+  withGlamPick: string;
+  exampleRule: string;
+}
+
+const SCENARIOS: ScenarioItem[] = [
+  {
+    number: '01',
+    tag: 'Нічні звернення та соцмережі',
+    title: 'Гість відкриває вашу сторінку о 22:40 у п’ятницю: «А на вихідні у вас вільно?»',
+    withoutSystem:
+      'Поки адміністратор вранці прочитає Direct, звірить дати в блокноті чи Excel, порахує тариф вихідного дня і дочекається скріншоту оплати у Viber — компанія вже бронює сусідню базу, де вільні місця було видно одразу.',
+    withGlamPick:
+      'Посилання у вашому Instagram, TikTok чи на Google Картах веде на живу сторінку вашої бази. Гість сам бачить актуальні вільні дати, обирає будиночок і вносить завдаток на ваш ФОП за 60 секунд — навіть посеред ночі.',
+    exampleRule: 'Перехід із соцмереж о 23:00 → вибір дат і послуг → оплата завдатку за 1 хвилину',
+  },
+  {
+    number: '02',
+    tag: 'Добове проживання + погодинний відпочинок',
+    title: 'На території кілька будиночків, а лазня, купіль, альтанки чи прокат — спільні для всіх',
+    withoutSystem:
+      'У звичайних програмах для готелів неможливо зручно поєднати добове проживання з погодинним записом у СПА-зону чи на додаткові локації. Через це виникають плутанина в розкладі та прикрі накладки між різними компаніями.',
+    withGlamPick:
+      'Єдина система координат для всього комплексу. Щойно мешканці одного котеджу або гості, що приїхали на день, бронюють вечірній час із 19:00 до 21:00 — ці години автоматично закриваються для решти.',
+    exampleRule: 'Котедж №1 бронює вечірній сеанс 19:00 → слот миттєво закритий для інших гостей',
+  },
+  {
+    number: '03',
+    tag: 'Технічні перерви на підготовку',
+    title: 'Між двома компаніями локацію потрібно прибрати, провітрити або підготувати',
+    withoutSystem:
+      'Коли запис ведуть вручну, бронювання часто ставлять впритул: одне закінчується о 18:00, а наступне вже з 18:00. У результаті персонал не встигає навести лад чи розігріти парну, а нові гості чекають під дверима.',
+    withGlamPick:
+      'Ви один раз задаєте час на обслуговування після кожного виїзду або сеансу (наприклад, 60 хвилин). Система автоматично блокує цю паузу в календарі, щоб команда спокійно підготувала все для наступних гостей.',
+    exampleRule: 'Сеанс 16:00–18:00 + авто-перерва 60 хв на підготовку → наступний запис з 19:00',
+  },
+  {
+    number: '04',
+    tag: 'Збільшення середнього чека бази',
+    title: 'Сніданки, дрова для вогнища, мангальні набори та додатковий сервіс губляться в розмові',
+    withoutSystem:
+      'Прийнявши дзвінок по телефону в розпал робочого дня, адміністратор називає лише базову вартість проживання і забуває запропонувати супутні послуги, які приносять базі найвищий чистий прибуток.',
+    withGlamPick:
+      'Оформлюючи бронювання онлайн, гість бачить наочне меню ваших додаткових послуг із фото та цінами. Один дотик — і до замовлення вже додано сніданок на терасу, в’язку дров, прокат або пізній виїзд.',
+    exampleRule: 'Проживання 3 500 ₴ + вечірній релакс 2 000 ₴ + сніданки та дрова 800 ₴ = 6 300 ₴',
+  },
+];
 
 export function LandingPainSolution() {
-  const comparisons = [
-    {
-      title: 'Спільні чаші чанів та купелі',
-      problem:
-        'У вас 3 геокуполи, але 1 чан. У звичайних готельних програмах неможливо зв’язати будиночок із чаном: гість бронює котедж і впевнений, що чан вільний, а там уже відпочивають сусіди.',
-      solution:
-        'Технологія Shared Asset в GlamPick. Коли чан займають гості купола або клієнти «з вулиці», він автоматично зникає з вибору для решти котеджів на цей період. Нуль накладок.',
-      icon: Layers,
-    },
-    {
-      title: 'Час підготовки: злив води та розпал',
-      problem:
-        'Чан — це не просто ключ від номера. Після кожного сеансу потрібно злити воду, продезінфікувати чашу, набрати джерельну воду та розпалити дровами (від 45 до 90 хв). Гості приїжджають, а вода ще холодна.',
-      solution:
-        'Автоматичні буфери перерв. Ви вказуєте необхідний час на обслуговування (наприклад, 60 хв). GlamPick автоматично блокує цей проміжок у розкладі після кожного сеансу.',
-      icon: Clock,
-    },
-    {
-      title: 'Замовлення додатків та опцій',
-      problem:
-        'Гості пишуть у Viber чи Direct: «А чи є трави? А скільки віник? А якщо ми хочемо +1 годину?». Адміністратор годинами вручну рахує суми та перевіряє чеки.',
-      solution:
-        'Вбудований конструктор сеансу. Гість прямо у формі обирає трав’яні збори, цитрусове наповнення, карпатський чай чи додаткові години. Сума розраховується миттєво.',
-      icon: DollarSign,
-    },
-    {
-      title: '15–20% комісії агрегаторів',
-      problem:
-        'Агрегатори забирають левову частку заробітку з кожного бронювання, а в їхньому каталозі ваші постійні гості бачать десятки ваших конкурентів по сусідству.',
-      solution:
-        'Ваша власна брендована вітрина. 0% комісії з платежів. Ви ставите посилання у свій Instagram, TikTok чи сайт, і 100% доходу надходить прямо на ваш рахунок або картку ФОП.',
-      icon: ShieldCheck,
-    },
-  ];
-
   return (
-    <section id="solution" className="py-20 border-b border-[#1A1A1E]/10 bg-white">
+    <section
+      id="solution"
+      className="py-24 sm:py-32 bg-[#F6F4EF] text-[#161618] border-b border-[#161618]/10"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#C09A18]">
-            Специфіка релакс-бізнесу
+        {/* Редакційна шапка секції */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-16 border-b border-[#161618]/12">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="text-xs font-mono uppercase tracking-widest text-[#9A7810]">
+              01 / Ви власник бази відпочинку? Чому варто скористатися нашою системою
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#161618] leading-[1.08]">
+              Заміський відпочинок — це більше, ніж просто{' '}
+              <span className="font-serif italic font-semibold text-[#8C6D0F]">
+                здати будиночок на добу
+              </span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1A1E] tracking-tight">
-            Чому звичайні готельні системи не працюють для глемпінгів і чанів?
-          </h2>
-          <p className="text-sm sm:text-base text-[#1A1A1E]/70 leading-relaxed">
-            Готельні CRM розраховані на однакові кімнати. Глемпінг — це комбінація добового проживання та складного погодинного СПА-розкладу. GlamPick закриває цю прірву.
-          </p>
+          <div className="lg:col-span-5">
+            <p className="text-sm sm:text-base text-[#161618]/75 leading-relaxed">
+              Незалежно від того, чи у вас затишна лісова садиба, база біля води, котеджне містечко чи сучасний глемпінг — щодня ви стикаєтеся з одними й тими самими операційними викликами. Ось як GlamPick вирішує їх без участі посередників.
+            </p>
+          </div>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8">
-          {comparisons.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                className="rounded-3xl border border-[#1A1A1E]/10 bg-[#ECECEE]/30 p-6 sm:p-8 flex flex-col justify-between space-y-6 hover:border-[#C09A18] transition-all"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#1A1A1E] text-[#C09A18] flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5" />
+        {/* Сітка 4 реальних операційних історій */}
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+          {SCENARIOS.map((item) => (
+            <article
+              key={item.number}
+              className="rounded-2xl bg-[#FDFCFA] border border-[#161618]/10 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_2px_12px_rgba(22,22,24,0.03)]"
+            >
+              <div className="space-y-5">
+                {/* Верхній рядок з номером і рубрикою */}
+                <div className="flex items-center justify-between border-b border-[#161618]/8 pb-3.5">
+                  <span className="font-mono text-xs font-bold text-[#8C6D0F] uppercase tracking-wider">
+                    Причина {item.number} • {item.tag}
+                  </span>
+                </div>
+
+                {/* Заголовок історії */}
+                <h3 className="text-xl sm:text-2xl font-extrabold text-[#161618] leading-snug">
+                  {item.title}
+                </h3>
+
+                {/* Порівняння: У блокноті vs У GlamPick */}
+                <div className="grid grid-cols-1 gap-3.5 pt-1">
+                  <div className="p-4 rounded-xl bg-[#F3EFE6] border border-[#161618]/8 space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#161618]/55 font-semibold">
+                      Як зазвичай буває без системи:
                     </div>
-                    <h3 className="text-lg sm:text-xl font-bold text-[#1A1A1E]">
-                      {item.title}
-                    </h3>
+                    <p className="text-xs sm:text-sm text-[#161618]/80 leading-relaxed">
+                      {item.withoutSystem}
+                    </p>
                   </div>
 
-                  {/* Problem */}
-                  <div className="p-4 rounded-2xl bg-red-50 border border-red-200/70 text-xs text-red-950 space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-red-900">
-                      <AlertTriangle className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                      <span>Як буває без GlamPick:</span>
+                  <div className="p-4 rounded-xl bg-[#161618] text-stone-100 space-y-1.5">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#F2D17B] font-semibold">
+                      Як це працює у вас із GlamPick:
                     </div>
-                    <p className="leading-relaxed text-red-900/80">{item.problem}</p>
-                  </div>
-
-                  {/* Solution */}
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-xs text-emerald-950 space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-emerald-900">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Як це вирішує GlamPick:</span>
-                    </div>
-                    <p className="leading-relaxed text-emerald-900/80">{item.solution}</p>
+                    <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
+                      {item.withGlamPick}
+                    </p>
                   </div>
                 </div>
               </div>
-            );
-          })}
+
+              {/* Нижня формула-правило */}
+              <div className="pt-3 border-t border-[#161618]/8 flex items-center justify-between text-[11px] sm:text-xs font-mono text-[#161618]/75">
+                <span className="truncate">{item.exampleRule}</span>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

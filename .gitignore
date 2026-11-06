@@ -40,5 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# raw media assets
+public/*.mp4
+
 # agent metadata
 .agents/

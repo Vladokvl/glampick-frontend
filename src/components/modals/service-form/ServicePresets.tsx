@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Sparkles } from 'lucide-react';
 
-export type PresetType = 'CHAN' | 'JACUZZI' | 'SAUNA';
+export type PresetType = 'CHAN' | 'JACUZZI' | 'SAUNA' | 'BBQ';
 
 interface ServicePresetsProps {
   onApplyPreset: (type: PresetType) => void;
@@ -26,17 +26,24 @@ export const ServicePresets: React.FC<ServicePresetsProps> = ({ onApplyPreset })
         </button>
         <button
           type="button"
-          onClick={() => onApplyPreset('JACUZZI')}
-          className="px-3 py-1.5 rounded-xl bg-white border border-[#1A1A1E]/15 text-xs font-semibold text-[#1A1A1E] hover:border-[#C09A18] hover:bg-[#ECECEE]/50 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
-        >
-          🛁 Електро-джакузі
-        </button>
-        <button
-          type="button"
           onClick={() => onApplyPreset('SAUNA')}
           className="px-3 py-1.5 rounded-xl bg-white border border-[#1A1A1E]/15 text-xs font-semibold text-[#1A1A1E] hover:border-[#C09A18] hover:bg-[#ECECEE]/50 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
         >
           🧖‍♀️ Сауна / Лазня
+        </button>
+        <button
+          type="button"
+          onClick={() => onApplyPreset('BBQ')}
+          className="px-3 py-1.5 rounded-xl bg-white border border-[#1A1A1E]/15 text-xs font-semibold text-[#1A1A1E] hover:border-[#C09A18] hover:bg-[#ECECEE]/50 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+        >
+          🍖 Альтанка / BBQ
+        </button>
+        <button
+          type="button"
+          onClick={() => onApplyPreset('JACUZZI')}
+          className="px-3 py-1.5 rounded-xl bg-white border border-[#1A1A1E]/15 text-xs font-semibold text-[#1A1A1E] hover:border-[#C09A18] hover:bg-[#ECECEE]/50 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+        >
+          🛁 Джакузі
         </button>
       </div>
     </div>

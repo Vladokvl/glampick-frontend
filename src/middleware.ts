@@ -10,9 +10,9 @@ export function middleware(request: NextRequest) {
   // 1. Захист маршрутів Super Admin
   if (pathname.startsWith('/admin')) {
     if (!token || role !== 'SUPER_ADMIN') {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      const homeUrl = new URL('/', request.url);
+      homeUrl.searchParams.set('auth', 'login');
+      return NextResponse.redirect(homeUrl);
     }
     return NextResponse.next();
   }
@@ -20,14 +20,14 @@ export function middleware(request: NextRequest) {
   // 2. Захист маршрутів Host Dashboard
   if (pathname.startsWith('/dashboard')) {
     if (!token || (role !== 'HOST' && role !== 'SUPER_ADMIN')) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      const homeUrl = new URL('/', request.url);
+      homeUrl.searchParams.set('auth', 'login');
+      return NextResponse.redirect(homeUrl);
     }
     return NextResponse.next();
   }
 
-  // 3. Автоматичний редірект авторизованих користувачів зі сторінок логіну та реєстрації
+  // 3. Окремих сторінок /login та /register більше немає — перенаправляємо на головну з відкриттям модалки
   if (pathname === '/login' || pathname === '/register') {
     if (token) {
       if (role === 'SUPER_ADMIN') {
@@ -37,7 +37,9 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/dashboard', request.url));
       }
     }
-    return NextResponse.next();
+    const homeUrl = new URL('/', request.url);
+    homeUrl.searchParams.set('auth', pathname === '/register' ? 'register' : 'login');
+    return NextResponse.redirect(homeUrl);
   }
 
   return NextResponse.next();

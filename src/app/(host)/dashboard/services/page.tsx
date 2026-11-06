@@ -309,6 +309,7 @@ export default function ServicesPage() {
           service={serviceModal.service}
           isDuplicate={serviceModal.isDuplicate}
           locationId={locationId}
+          sharedAssets={sharedAssets}
           onSuccess={() => {
             queryClient.invalidateQueries({ queryKey: ['admin-services', locationId] });
             refetchLocations();

@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Users, Home } from 'lucide-react';
+import { ArrowUpRight, Users, Home, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { Accommodation } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/lib/utils';
@@ -17,7 +17,13 @@ export function AccommodationsSection({
   accommodations,
   locationId,
 }: AccommodationsSectionProps) {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
   if (!accommodations || accommodations.length === 0) return null;
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="accommodations" className="mt-16 scroll-mt-24">
@@ -40,6 +46,10 @@ export function AccommodationsSection({
         {accommodations.map((acc) => {
           const effectivePrice = acc.pricePerNight ?? 0;
           const weekendPrice = acc.weekendPrice ?? effectivePrice;
+          const isExpanded = Boolean(expandedIds[acc.id]);
+          const isLongDescription =
+            Boolean(acc.description) &&
+            (acc.description.length > 140 || acc.description.split('\n').length > 3);
 
           return (
             <div
@@ -85,9 +95,50 @@ export function AccommodationsSection({
                     {acc.name}
                   </h3>
                   {acc.description && (
-                    <p className="mt-2 text-xs text-[#1A1A1E]/70 leading-relaxed line-clamp-3">
-                      {acc.description}
-                    </p>
+                    <div className="mt-2">
+                      <p
+                        className={`text-xs text-[#1A1A1E]/70 leading-relaxed whitespace-pre-line ${
+                          !isExpanded ? 'line-clamp-3' : ''
+                        }`}
+                      >
+                        {acc.description}
+                      </p>
+                      {isLongDescription && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpand(acc.id)}
+                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#C09A18] hover:text-[#A88410] transition-colors cursor-pointer"
+                        >
+                          <span>{isExpanded ? 'Згорнути опис' : 'Читати повністю'}</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Connected Services / Perks Badges */}
+                  {acc.services && acc.services.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                      {acc.services.map((s) => {
+                        const sName = s.name || s.service?.name || 'Додаткова послуга';
+                        return (
+                          <span
+                            key={s.serviceId}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200/80 shadow-2xs"
+                          >
+                            <Sparkles className="w-3 h-3 text-emerald-600" />
+                            <span>
+                              {sName}
+                              {s.isFreeWithStay ? ' (Включено)' : ''}
+                            </span>
+                          </span>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
 
@@ -102,13 +153,13 @@ export function AccommodationsSection({
                   <div>
                     <dt className="text-[11px] text-[#1A1A1E]/50">Дод. гість</dt>
                     <dd className="mt-0.5 font-bold text-[#1A1A1E]">
-                      +{formatPrice(acc.extraGuestFee || 0)}
+                      +{formatPrice(acc.extraGuestFee ?? 0)}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-[11px] text-[#1A1A1E]/50">Заїзд / Виїзд</dt>
                     <dd className="mt-0.5 font-bold text-[#1A1A1E]">
-                      {acc.checkInTime || '15:00'} – {acc.checkOutTime || '12:00'}
+                      {acc.checkInTime || '14:00'} – {acc.checkOutTime || '11:00'}
                     </dd>
                   </div>
                 </dl>

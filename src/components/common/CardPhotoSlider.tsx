@@ -50,7 +50,10 @@ export function CardPhotoSlider({
 
   return (
     <>
-      <div className={`group/slider relative w-full overflow-hidden bg-stone-100 ${aspectClass}`}>
+      <div
+        onClick={count > 0 ? handleOpenLightbox : undefined}
+        className={`group/slider relative w-full overflow-hidden bg-stone-100 ${aspectClass} ${count > 0 ? 'cursor-pointer' : ''}`}
+      >
         {count > 0 ? (
           <>
             <Image
@@ -70,7 +73,7 @@ export function CardPhotoSlider({
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-[#1A1A1E]/70 hover:bg-[#1A1A1E] text-white opacity-0 group-hover/slider:opacity-100 transition-opacity cursor-pointer shadow-sm backdrop-blur-xs"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-[#1A1A1E]/70 hover:bg-[#1A1A1E] text-white opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 transition-opacity cursor-pointer shadow-sm backdrop-blur-xs"
                   title="Попереднє фото"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -78,7 +81,7 @@ export function CardPhotoSlider({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-[#1A1A1E]/70 hover:bg-[#1A1A1E] text-white opacity-0 group-hover/slider:opacity-100 transition-opacity cursor-pointer shadow-sm backdrop-blur-xs"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full bg-[#1A1A1E]/70 hover:bg-[#1A1A1E] text-white opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 transition-opacity cursor-pointer shadow-sm backdrop-blur-xs"
                   title="Наступне фото"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -96,7 +99,7 @@ export function CardPhotoSlider({
               <button
                 type="button"
                 onClick={handleOpenLightbox}
-                className="p-1 rounded-md bg-[#1A1A1E]/80 hover:bg-[#1A1A1E] text-white opacity-0 group-hover/slider:opacity-100 transition-opacity cursor-pointer backdrop-blur-md shadow-xs"
+                className="p-1 rounded-md bg-[#1A1A1E]/80 hover:bg-[#1A1A1E] text-white opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 transition-opacity cursor-pointer backdrop-blur-md shadow-xs"
                 title="Відкрити фото на весь екран"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-[#C09A18]" />

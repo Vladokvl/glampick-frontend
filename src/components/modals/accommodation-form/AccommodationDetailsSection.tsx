@@ -99,12 +99,11 @@ export function AccommodationDetailsSection({
           </label>
           <input
             id="acc-check-in-time"
-            type="text"
-            pattern="^([01]\d|2[0-3]):([0-5]\d)$"
+            type="time"
+            step="1800"
             value={checkInTime}
             onChange={(e) => setCheckInTime(e.target.value)}
-            placeholder="14:00"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all placeholder:text-[#1A1A1E]/30"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm tabular-nums focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
           />
         </div>
 
@@ -115,35 +114,45 @@ export function AccommodationDetailsSection({
           </label>
           <input
             id="acc-check-out-time"
-            type="text"
-            pattern="^([01]\d|2[0-3]):([0-5]\d)$"
+            type="time"
+            step="1800"
             value={checkOutTime}
             onChange={(e) => setCheckOutTime(e.target.value)}
-            placeholder="11:00"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all placeholder:text-[#1A1A1E]/30"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm tabular-nums focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
           />
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="acc-shared-asset" className="flex items-center text-xs font-semibold text-[#1A1A1E]">
-          <span>Спільне обладнання / зона</span>
-          <FormFieldTooltip content="Якщо до будиночка прив'язана спільна зона чи чан, їх зайнятість буде взаємоузгоджуватися." />
-        </label>
-        <select
-          id="acc-shared-asset"
-          value={sharedAssetId}
-          onChange={(e) => setSharedAssetId(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
-        >
-          <option value="">Немає (вільне користування)</option>
-          {sharedAssets.map((asset) => (
-            <option key={asset.id} value={asset.id}>
-              {asset.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <details className="pt-2 group">
+        <summary className="text-xs font-semibold text-[#1A1A1E]/60 hover:text-[#1A1A1E] cursor-pointer select-none flex items-center justify-between py-1">
+          <span>Розширені налаштування (Спільний ресурс календаря)</span>
+          <span className="text-[10px] text-[#C09A18] font-mono group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div className="pt-3 space-y-2 border-t border-[#1A1A1E]/10 mt-2">
+          <p className="text-[11px] text-[#1A1A1E]/60 leading-relaxed bg-[#ECECEE]/50 p-2.5 rounded-xl border border-[#1A1A1E]/10">
+            💡 <strong>Зверніть увагу:</strong> Додаткові послуги (чани, сауни, альтанки) прив’язуються до будиночка через кнопку <em>«Послуги та бонуси»</em>. Обирайте спільний ресурс тут лише якщо кілька об’єктів ділять один і той самий фізичний простір.
+          </p>
+          <div className="space-y-1.5">
+            <label htmlFor="acc-shared-asset" className="flex items-center text-xs font-semibold text-[#1A1A1E]">
+              <span>Спільний ресурс календаря</span>
+              <FormFieldTooltip content="Взаємне виключення: якщо зайнятий спільний ресурс, будиночок вважатиметься заблокованим." />
+            </label>
+            <select
+              id="acc-shared-asset"
+              value={sharedAssetId}
+              onChange={(e) => setSharedAssetId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
+            >
+              <option value="">Немає (стандартне незалежне житло)</option>
+              {sharedAssets.map((asset) => (
+                <option key={asset.id} value={asset.id}>
+                  {asset.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </details>
     </div>
   );
 }

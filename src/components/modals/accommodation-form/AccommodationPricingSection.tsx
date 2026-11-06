@@ -49,7 +49,19 @@ export function AccommodationPricingSection({
         <select
           id="acc-pricing-template"
           value={pricingTemplateId}
-          onChange={(e) => setPricingTemplateId(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            setPricingTemplateId(val);
+            if (val) {
+              const selectedTemplate = pricingTemplates.find((t) => t.id === val);
+              if (selectedTemplate) {
+                setPricePerNight(selectedTemplate.pricePerNight);
+                setWeekendPrice(selectedTemplate.weekendPrice ?? '');
+                setCapacityIncluded(selectedTemplate.capacityIncluded ?? 2);
+                setExtraGuestFee(selectedTemplate.extraGuestFee ?? 0);
+              }
+            }
+          }}
           className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
         >
           <option value="">Індивідуальні ціни (без шаблону)</option>

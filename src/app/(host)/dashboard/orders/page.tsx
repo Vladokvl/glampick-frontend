@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminApi } from '@/lib/api/admin';
 import { Order } from '@/lib/types';
@@ -10,7 +10,9 @@ import { useHostLocation } from '@/hooks/useHostLocation';
 import { OrderCard } from '@/components/host/OrderCard';
 import { AddServiceItemModal } from '@/components/modals/AddServiceItemModal';
 import { OrderDetailModal } from '@/components/modals/OrderDetailModal';
+import { ManualBookingModal } from '@/components/modals/ManualBookingModal';
 import { DeleteConfirmModal } from '@/components/modals/DeleteConfirmModal';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function HostOrdersPage() {
@@ -21,6 +23,7 @@ export default function HostOrdersPage() {
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
   const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
   const [showAddItemModal, setShowAddItemModal] = useState(false);
+  const [showManualBookingModal, setShowManualBookingModal] = useState(false);
 
   const { data: orders, refetch } = useQuery({
     queryKey: ['host-orders', locationId, selectedStatus],
@@ -41,6 +44,19 @@ export default function HostOrdersPage() {
       if (!locationId) return [];
       try {
         return await adminApi.getServices(locationId);
+      } catch {
+        return [];
+      }
+    },
+    enabled: !!locationId,
+  });
+
+  const { data: hostAccommodations = [] } = useQuery({
+    queryKey: ['host-accommodations', locationId],
+    queryFn: async () => {
+      if (!locationId) return [];
+      try {
+        return await adminApi.getAccommodations(locationId);
       } catch {
         return [];
       }
@@ -158,7 +174,16 @@ export default function HostOrdersPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#1A1A1E]/10 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            onClick={() => setShowManualBookingModal(true)}
+            className="gap-2 bg-[#1A1A1E] text-white hover:bg-black rounded-xl font-bold cursor-pointer shadow-xs"
+          >
+            <Plus className="h-4 w-4 text-[#C09A18]" />
+            <span>Створити бронь вручну</span>
+          </Button>
+
+          <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#1A1A1E]/10 shadow-xs">
           {[
             { id: 'ALL', label: 'Всі' },
             { id: 'PENDING_APPROVAL', label: 'Очікують підтвердження' },
@@ -188,6 +213,7 @@ export default function HostOrdersPage() {
               )}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -258,6 +284,10 @@ export default function HostOrdersPage() {
           await handleConfirm(id);
           setDetailOrder(null);
         }}
+        onMarkPaid={async (id) => {
+          await handleMarkPaid(id);
+          setDetailOrder(null);
+        }}
         onCancelOrder={async (id) => {
           setDetailOrder(null);
           setCancelOrderId(id);
@@ -275,6 +305,15 @@ export default function HostOrdersPage() {
           await handleRejectRefund(id);
           setDetailOrder(null);
         }}
+      />
+
+      <ManualBookingModal
+        isOpen={showManualBookingModal}
+        onOpenChange={setShowManualBookingModal}
+        locationId={locationId}
+        accommodations={hostAccommodations.length > 0 ? hostAccommodations : location?.accommodations || []}
+        services={hostServices.length > 0 ? hostServices : location?.services || []}
+        onSuccess={() => refetch()}
       />
 
       <DeleteConfirmModal

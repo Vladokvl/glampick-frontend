@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
             Платні підписки
           </span>
           <p className="text-2xl font-extrabold text-[#1A1A1E] mt-1 tabular-nums">
-            {users.filter((u) => u.subscriptionTier !== 'FREE').length}
+            {users.filter((u) => u.role === 'HOST' && (u.subscriptionTier === 'STANDARD' || u.subscriptionTier === 'EXTENDED')).length}
           </p>
         </div>
       </div>

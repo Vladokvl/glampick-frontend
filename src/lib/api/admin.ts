@@ -24,6 +24,7 @@ import {
   CreateBlackoutDateDto,
   SharedAsset,
   AddAdminOrderItemDto,
+  CreateManualOrderDto,
 } from '../types';
 
 const normalizeAccommodation = (acc: any): Accommodation => ({
@@ -36,6 +37,19 @@ const normalizeAccommodation = (acc: any): Accommodation => ({
       ? Number(acc.pricingTemplate.weekendPrice)
       : undefined,
   extraGuestFee: Number(acc.extraGuestFee ?? acc.pricingTemplate?.extraGuestFee ?? 0),
+  services: Array.isArray(acc.services)
+    ? acc.services.map((link: any) => ({
+        ...link,
+        specialPrice: link.specialPrice != null ? Number(link.specialPrice) : null,
+        service: link.service
+          ? {
+              ...link.service,
+              price: Number(link.service.price ?? link.service.basePrice ?? 0),
+              basePrice: Number(link.service.basePrice ?? link.service.price ?? 0),
+            }
+          : undefined,
+      }))
+    : acc.services,
 });
 
 const normalizeService = (srv: any): Service => ({
@@ -507,7 +521,7 @@ export const adminApi = {
   },
 
   getDiscountRules: async (locationId: string): Promise<DiscountRule[]> => {
-    const res = await apiClient.get<DiscountRule[]>(`/locations/${locationId}/discount-rules`);
+    const res = await apiClient.get<DiscountRule[]>(`/locations/${locationId}/discounts`);
     return res.data;
   },
 
@@ -528,14 +542,14 @@ export const adminApi = {
     };
     if (raw.isActive !== undefined) payload.isActive = Boolean(raw.isActive);
     const res = await apiClient.post<DiscountRule>(
-      `/locations/${locationId}/discount-rules`,
+      `/locations/${locationId}/discounts`,
       payload
     );
     return res.data;
   },
 
   deleteDiscountRule: async (id: string): Promise<void> => {
-    await apiClient.delete(`/discount-rules/${id}`);
+    await apiClient.delete(`/discounts/${id}`);
   },
 
   getBlackoutDates: async (locationId: string): Promise<BlackoutDate[]> => {
@@ -676,6 +690,11 @@ export const adminApi = {
 
   rejectRefund: async (orderId: string, note?: string): Promise<OrderResponse> => {
     const res = await apiClient.patch<OrderResponse>(`/admin/orders/${orderId}/refund/reject`, { note });
+    return res.data;
+  },
+
+  createManualOrder: async (locationId: string, dto: CreateManualOrderDto): Promise<OrderResponse> => {
+    const res = await apiClient.post<OrderResponse>(`/locations/${locationId}/admin/orders`, dto);
     return res.data;
   },
 

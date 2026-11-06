@@ -59,8 +59,8 @@ export function EditUserModal({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <UserIcon className="h-5 w-5 text-indigo-600" />
+          <DialogTitle className="text-lg font-bold text-[#161618] flex items-center gap-2">
+            <UserIcon className="h-5 w-5 text-[#C09A18]" />
             Керування користувачем
           </DialogTitle>
           <DialogDescription>
@@ -71,7 +71,7 @@ export function EditUserModal({
         <form onSubmit={handleSubmit} className="space-y-5 pt-2">
           {/* Role selector */}
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-800">
+            <label className="text-sm font-semibold text-[#161618]">
               Системна роль
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -82,15 +82,15 @@ export function EditUserModal({
                   onClick={() => setRole(r)}
                   className={`px-3 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                     role === r
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-[#161618] text-[#C09A18] border-[#161618] shadow-xs'
+                      : 'bg-white text-[#161618]/70 border-[#161618]/15 hover:bg-stone-50'
                   }`}
                 >
                   {r === 'SUPER_ADMIN' ? 'Admin' : r === 'HOST' ? 'Host' : 'Guest'}
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#161618]/60">
               {role === 'SUPER_ADMIN' && 'Повний доступ до платформи, білінгу та всіх користувачів.'}
               {role === 'HOST' && 'Доступ до кабінету хоста, управління котеджами та замовленнями.'}
               {role === 'GUEST' && 'Звичайний гість для перегляду та бронювання.'}
@@ -99,8 +99,8 @@ export function EditUserModal({
 
           {/* Subscription Tier */}
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-              <CreditCard className="h-4 w-4 text-indigo-600" />
+            <label className="text-sm font-semibold text-[#161618] flex items-center gap-1.5">
+              <CreditCard className="h-4 w-4 text-[#C09A18]" />
               Тарифний план SaaS
             </label>
             <div className="space-y-2">
@@ -113,8 +113,8 @@ export function EditUserModal({
                   key={item.tier}
                   className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                     tier === item.tier
-                      ? 'border-indigo-600 bg-indigo-50/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      ? 'border-[#C09A18] bg-[#C09A18]/10'
+                      : 'border-[#161618]/15 bg-white hover:bg-stone-50'
                   }`}
                 >
                   <input
@@ -123,13 +123,13 @@ export function EditUserModal({
                     value={item.tier}
                     checked={tier === item.tier}
                     onChange={() => setTier(item.tier as SubscriptionTier)}
-                    className="mt-1 text-indigo-600"
+                    className="mt-1 accent-[#C09A18] text-[#C09A18]"
                   />
                   <div>
-                    <span className="text-sm font-semibold text-slate-900 block">
+                    <span className="text-sm font-semibold text-[#161618] block">
                       {item.name}
                     </span>
-                    <span className="text-xs text-slate-500">{item.desc}</span>
+                    <span className="text-xs text-[#161618]/60">{item.desc}</span>
                   </div>
                 </label>
               ))}
@@ -146,7 +146,7 @@ export function EditUserModal({
             </Button>
             <Button
               type="submit"
-              className="bg-indigo-600 hover:bg-indigo-700"
+              className="bg-[#161618] text-white hover:bg-[#2D2A26] hover:text-[#C09A18]"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Збереження...' : 'Зберегти зміни'}

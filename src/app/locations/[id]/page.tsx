@@ -81,18 +81,22 @@ export default function LocationDetailsPage() {
           </div>
           <h1 className="text-2xl font-extrabold text-[#1A1A1E]">Локацію не знайдено</h1>
           <p className="text-xs text-[#1A1A1E]/60 mt-2 mb-6 leading-relaxed">
-            Можливо, посилання застаріло або локацію було оновлено власником.
+            Можливо, посилання застаріло або сторінку комплексу тимчасово приховано власником.
           </p>
           <Button
-            asChild
-            className="w-full bg-[#1A1A1E] text-white hover:bg-[#2D2A26] rounded-xl text-xs font-bold"
+            type="button"
+            onClick={() => window.location.reload()}
+            className="w-full bg-[#1A1A1E] text-white hover:bg-[#2D2A26] rounded-xl text-xs font-bold cursor-pointer"
           >
-            <Link href="/">На головну</Link>
+            Спробувати ще раз
           </Button>
         </div>
       </div>
     );
   }
+
+  const checkInTime = accommodations[0]?.checkInTime || '14:00';
+  const checkOutTime = accommodations[0]?.checkOutTime || '11:00';
 
   return (
     <div className="min-h-screen bg-[#ECECEE] text-[#1A1A1E] flex flex-col selection:bg-[#C09A18] selection:text-[#1A1A1E]">
@@ -106,7 +110,40 @@ export default function LocationDetailsPage() {
       {/* 2. Main Location Content */}
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
         {/* Gallery & Location Header */}
-        <LocationHeader location={location} />
+        <LocationHeader
+          location={location}
+          accommodationsCount={accommodations.length}
+          servicesCount={services.length}
+        />
+
+        {/* Empty State if owner hasn't added accommodations or services yet */}
+        {accommodations.length === 0 && services.length === 0 && (
+          <section className="rounded-3xl border border-[#1A1A1E]/10 bg-white p-8 sm:p-12 text-center shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#C09A18]/15 text-[#C09A18] flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1A1A1E]">
+              Каталог об&apos;єктів оновлюється
+            </h2>
+            <p className="text-xs sm:text-sm text-[#1A1A1E]/60 max-w-md mx-auto mt-2 leading-relaxed">
+              Адміністрація комплексу наразі додає будиночки та СПА-послуги для онлайн-бронювання.
+              {location.phone ? ' Ви можете уточнити вільні дати напряму за телефоном:' : ''}
+            </p>
+            {location.phone && (
+              <div className="mt-5">
+                <Button
+                  asChild
+                  className="bg-[#1A1A1E] hover:bg-[#2D2A26] text-white font-bold text-xs rounded-xl px-6 gap-2"
+                >
+                  <a href={`tel:${location.phone}`}>
+                    <Phone className="w-3.5 h-3.5 text-[#C09A18]" />
+                    <span className="tabular-nums">{location.phone}</span>
+                  </a>
+                </Button>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Accommodations */}
         {accommodations.length > 0 && (
@@ -150,9 +187,9 @@ export default function LocationDetailsPage() {
                   <span>Розклад та графік</span>
                 </div>
                 <ul className="text-xs text-[#1A1A1E]/70 space-y-1.5 leading-relaxed">
-                  <li>• Години роботи: <strong>{location.workStartHour || 10}:00 – {location.workEndHour || 22}:00</strong></li>
-                  <li>• Стандартний заїзд у будиночки: <strong>15:00</strong></li>
-                  <li>• Виїзд до: <strong>12:00</strong></li>
+                  <li>• Години роботи: <strong>{location.workStartHour ?? 10}:00 – {location.workEndHour ?? 22}:00</strong></li>
+                  <li>• Стандартний заїзд у будиночки: <strong>{checkInTime}</strong></li>
+                  <li>• Виїзд до: <strong>{checkOutTime}</strong></li>
                   <li>• Режим тиші на території: <strong>22:00 – 08:00</strong></li>
                 </ul>
               </div>
@@ -181,9 +218,11 @@ export default function LocationDetailsPage() {
                   <span>Локація та зв&apos;язок</span>
                 </div>
                 <div className="text-xs text-[#1A1A1E]/70 space-y-2 leading-relaxed">
-                  <p>
-                    <strong>Адреса:</strong> {location.address ? `${location.address}, ` : ''}{location.city}
-                  </p>
+                  {([location.address, location.city].filter(Boolean).length > 0) && (
+                    <p>
+                      <strong>Адреса:</strong> {[location.address, location.city].filter(Boolean).join(', ')}
+                    </p>
+                  )}
                   {location.phone && (
                     <p className="flex items-center gap-1.5 pt-1">
                       <Phone className="w-3.5 h-3.5 text-[#C09A18]" />

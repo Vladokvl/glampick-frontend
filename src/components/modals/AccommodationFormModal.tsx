@@ -14,7 +14,7 @@ import {
 import { adminApi } from '@/lib/api/admin';
 import { Accommodation, PricingTemplate, SharedAsset } from '@/lib/types';
 import { UploadImagesModal } from './UploadImagesModal';
-import { Loader2, Plus, Trash2, Upload, ImageIcon } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ImageIcon, Star } from 'lucide-react';
 import { AccommodationPricingSection } from './accommodation-form/AccommodationPricingSection';
 import { AccommodationDetailsSection } from './accommodation-form/AccommodationDetailsSection';
 
@@ -176,7 +176,7 @@ export function AccommodationFormModal({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-[#1A1A1E]/15 p-6 sm:p-8 shadow-xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain bg-white rounded-2xl border border-[#1A1A1E]/15 p-6 sm:p-8 shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold tracking-tight text-[#1A1A1E]">
               {isDuplicate
@@ -205,7 +205,7 @@ export function AccommodationFormModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="напр. Шале 'Карпатська Тиша' або Купольний будиночок #1"
+                placeholder="напр. Котедж «Лісова Тиша», Шале #1 або Сімейний будиночок"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#1A1A1E]/15 bg-white text-[#1A1A1E] text-sm focus:outline-none focus:border-[#C09A18] focus:ring-2 focus:ring-[#C09A18]/20 transition-all placeholder:text-[#1A1A1E]/30"
               />
             </div>
@@ -278,10 +278,33 @@ export function AccommodationFormModal({
                   {imageUrls.map((url, idx) => (
                     <div key={idx} className="relative group rounded-xl overflow-hidden border border-[#1A1A1E]/10 aspect-video bg-[#ECECEE]/40">
                       <img src={url} alt={`Фото ${idx + 1}`} className="w-full h-full object-cover" />
+                      {idx === 0 ? (
+                        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#1A1A1E]/90 text-[#C09A18] text-[9px] font-bold uppercase tracking-wider">
+                          Головна
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImageUrls((prev) => {
+                              const next = [...prev];
+                              const [selected] = next.splice(idx, 1);
+                              next.unshift(selected);
+                              return next;
+                            });
+                            toast.success('Головне фото змінено');
+                          }}
+                          className="absolute top-1.5 left-1.5 p-1 bg-[#1A1A1E]/80 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#C09A18] hover:text-[#1A1A1E] cursor-pointer"
+                          title="Зробити головним фото"
+                        >
+                          <Star className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setImageUrls((prev) => prev.filter((_, i) => i !== idx))}
-                        className="absolute top-1.5 right-1.5 p-1 bg-[#1A1A1E]/80 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-600"
+                        className="absolute top-1.5 right-1.5 p-1 bg-[#1A1A1E]/80 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-600 cursor-pointer"
+                        title="Видалити фото"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

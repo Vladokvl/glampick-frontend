@@ -112,8 +112,8 @@ export function SeasonalRateModal({
       return;
     }
 
-    if (new Date(startDate) >= new Date(endDate)) {
-      toast.error('Кінцева дата повинна бути пізніше за початкову');
+    if (new Date(startDate) > new Date(endDate)) {
+      toast.error('Кінцева дата не може бути раніше за початкову');
       return;
     }
 
@@ -232,6 +232,15 @@ export function SeasonalRateModal({
                 className="w-full rounded-xl border border-[#1A1A1E]/15 bg-white pl-10 pr-3.5 py-2.5 text-sm text-[#1A1A1E] focus:border-[#C09A18] focus:outline-none focus:ring-2 focus:ring-[#C09A18]/20 transition-all cursor-pointer"
               >
                 <option value="all">Усі помешкання комплексу (загальний тариф)</option>
+                {templates.length > 0 && (
+                  <optgroup label="Шаблони тарифів">
+                    {templates.map((tpl) => (
+                      <option key={tpl.id} value={`tpl:${tpl.id}`}>
+                        📋 {tpl.name} ({tpl.pricePerNight} ₴)
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
                 {accommodations.length > 0 && (
                   <optgroup label="Окремі помешкання">
                     {accommodations.map((acc) => (

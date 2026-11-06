@@ -78,7 +78,7 @@ apiClient.interceptors.response.use(
               window.location.pathname.startsWith('/dashboard') ||
               window.location.pathname.startsWith('/admin')
             ) {
-              window.location.href = '/login';
+              window.location.href = '/?auth=login';
             }
           }
         } else {
@@ -91,7 +91,7 @@ apiClient.interceptors.response.use(
             window.location.pathname.startsWith('/dashboard') ||
             window.location.pathname.startsWith('/admin')
           ) {
-            window.location.href = '/login';
+            window.location.href = '/?auth=login';
           }
         }
       }

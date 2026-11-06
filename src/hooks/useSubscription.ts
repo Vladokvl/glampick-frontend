@@ -12,28 +12,17 @@ export function useSubscription() {
     staleTime: 1000 * 60 * 5, // 5 min
   });
 
-  const tier = data?.tier || 'FREE';
-  const isExpired = data?.isExpired || false;
-  const daysRemaining = data?.daysRemaining || 0;
+  // У рамках тестового режиму або безкоштовного MVP усі обмеження вимкнено
+  const isTestMode = process.env.NEXT_PUBLIC_DISABLE_SUBSCRIPTIONS !== 'false';
+  const tier = isTestMode ? 'EXTENDED' : (data?.tier || 'FREE');
+  const isExpired = isTestMode ? false : (data?.isExpired || false);
+  const daysRemaining = isTestMode ? 9999 : (data?.daysRemaining || 0);
   const plan = data?.plan;
 
-  // Ліміти та перевірки прав:
-  // FREE: макс 1 житло, без власного Monobank, без погодинних чанів
-  // STANDARD: до 5 жител, власний Monobank, чани
-  // EXTENDED: необмежено
-  const canAddAccommodation = (currentCount: number): boolean => {
-    if (tier === 'EXTENDED') return true;
-    if (tier === 'STANDARD') return currentCount < 5;
-    return currentCount < 1;
-  };
-
-  const canUseMonobankAcquiring = (): boolean => {
-    return tier === 'STANDARD' || tier === 'EXTENDED';
-  };
-
-  const canOfferHourlyServices = (): boolean => {
-    return tier === 'STANDARD' || tier === 'EXTENDED';
-  };
+  const maxAccommodations = 999;
+  const canAddAccommodation = (_currentCount?: number): boolean => true;
+  const canUseMonobankAcquiring = true;
+  const canOfferHourlyServices = true;
 
   return {
     subscription: data,
@@ -44,6 +33,7 @@ export function useSubscription() {
     plan,
     isLoading,
     refetch,
+    maxAccommodations,
     canAddAccommodation,
     canUseMonobankAcquiring,
     canOfferHourlyServices,

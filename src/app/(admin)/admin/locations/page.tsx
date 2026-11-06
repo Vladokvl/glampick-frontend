@@ -38,20 +38,20 @@ export default function AdminLocationsPage() {
   const filteredLocations = locations.filter((l) => {
     const term = search.toLowerCase();
     return (
-      l.name.toLowerCase().includes(term) ||
-      l.city.toLowerCase().includes(term) ||
-      l.address.toLowerCase().includes(term) ||
+      (l.name || '').toLowerCase().includes(term) ||
+      (l.city || '').toLowerCase().includes(term) ||
+      (l.address || '').toLowerCase().includes(term) ||
       (l.owner?.name && l.owner.name.toLowerCase().includes(term)) ||
       (l.owner?.email && l.owner.email.toLowerCase().includes(term))
     );
   });
 
   const totalCottages = locations.reduce(
-    (sum, loc) => sum + (loc._count?.accommodations ?? 2),
+    (sum, loc) => sum + (loc._count?.accommodations ?? 0),
     0
   );
   const totalServices = locations.reduce(
-    (sum, loc) => sum + (loc._count?.services ?? 2),
+    (sum, loc) => sum + (loc._count?.services ?? 0),
     0
   );
   const uniqueCities = new Set(locations.map((l) => l.city)).size;
@@ -76,18 +76,6 @@ export default function AdminLocationsPage() {
           <p className="mt-1 text-xs text-[#1A1A1E]/60 max-w-2xl leading-relaxed">
             Глобальний огляд підключених локацій. Виберіть будь-який комплекс для входу в повнофункціональний режим керування хоста.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="outline"
-            className="border-[#1A1A1E]/10 bg-white hover:bg-stone-50 text-[#1A1A1E] text-xs font-semibold rounded-xl"
-          >
-            <Link href="/dashboard">
-              <span>До кабінету хоста</span>
-            </Link>
-          </Button>
         </div>
       </div>
 

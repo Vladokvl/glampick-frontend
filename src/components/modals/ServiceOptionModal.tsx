@@ -28,6 +28,14 @@ interface ServiceOptionModalProps {
   onSuccess?: () => void;
 }
 
+const PRESET_OPTIONS = [
+  { name: '🌿 Заварка з гірських трав', price: '350' },
+  { name: '🪵 В’язка сухих дубових дров', price: '250' },
+  { name: '🧖‍♂️ Карпатський віник', price: '200' },
+  { name: '🧺 Сніданок у кошику (на двох)', price: '500' },
+  { name: '🩴 Комплект халатів та рушників', price: '200' },
+];
+
 export function ServiceOptionModal({
   isOpen,
   onOpenChange,
@@ -156,6 +164,28 @@ export function ServiceOptionModal({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {!isEditing && (
+            <div className="space-y-1.5 pb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                Швидкий вибір додатка:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {PRESET_OPTIONS.map((p) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => {
+                      setName(p.name);
+                      setPrice(p.price);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#F5F5F7] hover:bg-[#1A1A1E] text-[#1A1A1E] hover:text-[#C09A18] text-xs font-semibold border border-[#1A1A1E]/10 transition-colors cursor-pointer"
+                  >
+                    {p.name} ({p.price} ₴)
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {/* Option Name */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-[#1A1A1E]">

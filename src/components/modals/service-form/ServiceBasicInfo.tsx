@@ -53,8 +53,8 @@ export const ServiceBasicInfo: React.FC<ServiceBasicInfoProps> = ({
         />
       </div>
 
-      {/* Вартість, тривалість, екстра-година */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* Вартість, тривалість, екстра-година, місткість */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[#1A1A1E]">Базова ціна (₴)</label>
           <Input type="number" {...register('basePrice')} />
@@ -66,6 +66,10 @@ export const ServiceBasicInfo: React.FC<ServiceBasicInfoProps> = ({
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[#1A1A1E]">Доплата за екстра-годину (₴)</label>
           <Input type="number" {...register('pricePerExtraHour')} />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-[#1A1A1E]">Місткість (гостей)</label>
+          <Input type="number" min={1} max={50} placeholder="6" {...register('capacityMax')} />
         </div>
       </div>
     </div>

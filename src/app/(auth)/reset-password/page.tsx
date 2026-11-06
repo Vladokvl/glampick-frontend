@@ -87,7 +87,7 @@ function ResetPasswordForm() {
         <div className="pt-4">
           <Button
             variant="ochre"
-            onClick={() => router.push('/login')}
+            onClick={() => router.push('/?auth=login')}
             className="w-full font-bold h-11"
           >
             Увійти до акаунту

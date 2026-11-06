@@ -10,11 +10,11 @@ export const paymentsApi = {
   // 5.1. Ініціалізація оплати замовлення
   initiate: async (
     orderId: string,
-    provider: 'MONOBANK' | 'MOCK' = 'MOCK'
+    provider: 'MONOBANK' | 'MOCK' | 'WAYFORPAY' | string = 'MOCK'
   ): Promise<InitiatePaymentResponse> => {
     const res = await apiClient.post<InitiatePaymentResponse>(
       `/payments/initiate/${orderId}`,
-      { provider }
+      { provider: provider.toLowerCase() }
     );
     return res.data;
   },

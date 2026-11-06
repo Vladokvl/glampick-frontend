@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Phone, CheckCircle2, CreditCard, Plus, XCircle, Eye, Calendar } from 'lucide-react';
+import { Phone, CheckCircle2, CreditCard, Plus, XCircle, Eye, Calendar, Link } from 'lucide-react';
+import { toast } from 'sonner';
 import { Order } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -233,15 +234,32 @@ export function OrderCard({
               </Button>
             )}
 
+            {!isPaid && order.status !== 'CANCELLED' && (order.publicToken || order.cancellationSecretToken) && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const token = order.publicToken || order.cancellationSecretToken;
+                  const payUrl = `${window.location.origin}/booking/${token}?pay=true`;
+                  navigator.clipboard.writeText(payUrl);
+                  toast.success('Посилання на оплату скопійовано! Надішліть його гостю.');
+                }}
+                className="gap-1.5 border-[#C09A18]/40 text-[#8F7210] hover:bg-[#C09A18]/10 rounded-xl font-medium"
+              >
+                <Link className="h-4 w-4 text-[#C09A18]" />
+                <span>Скопіювати посилання</span>
+              </Button>
+            )}
+
             {!isPaid && order.status !== 'CANCELLED' && (
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => onMarkPaid(order.id)}
-                className="gap-1.5 border-[#1A1A1E]/20 text-[#1A1A1E] hover:bg-[#ECECEE] rounded-xl"
+                className="gap-1.5 border-[#1A1A1E]/20 text-[#1A1A1E] hover:bg-[#ECECEE] rounded-xl font-semibold"
               >
                 <CreditCard className="h-4 w-4 text-[#C09A18]" />
-                <span>Оплачено на місці</span>
+                <span>Підтвердити оплату (Готівка / IBAN)</span>
               </Button>
             )}
 

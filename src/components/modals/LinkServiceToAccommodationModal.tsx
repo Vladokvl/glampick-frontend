@@ -225,7 +225,7 @@ export function LinkServiceToAccommodationModal({
             </div>
             <div>
               <DialogTitle className="text-xl font-bold tracking-tight text-[#1A1A1E]">
-                Послуги та бонуси для будиночка
+                Послуги та бонуси для помешкання
               </DialogTitle>
               <DialogDescription className="text-sm text-[#1A1A1E]/60">
                 {isLoadingDetails
@@ -431,10 +431,10 @@ export function LinkServiceToAccommodationModal({
                     />
                     <div className="text-xs">
                       <span className="font-bold text-[#1A1A1E]">
-                        Ексклюзивно для гостей цього будиночка
+                        Приватна послуга суто для цього будиночка
                       </span>
                       <p className="text-[#1A1A1E]/60">
-                        Сторонні відвідувачі без оренди будиночка не зможуть замовити послугу.
+                        Послуга закріплюється за цим помешканням (наприклад, чан на власній терасі) і не пропонуватиметься гостям інших будиночків комплексу.
                       </p>
                     </div>
                   </label>

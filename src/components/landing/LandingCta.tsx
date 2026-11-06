@@ -2,52 +2,59 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DEMO_LOCATION_ID } from './hero/heroConfig';
 
 export function LandingCta() {
   return (
-    <section className="py-20 bg-[#1A1A1E] text-white relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#C09A18]/10 rounded-full blur-[100px] pointer-events-none" />
+    <section className="py-20 sm:py-28 bg-[#F6F4EF] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl rounded-3xl bg-[#141417] text-white overflow-hidden relative border border-[#161618]">
+        {/* Фоновий кадр каміна з м'яким затемненням */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/hero-frames-seedance/frame_0170.webp"
+          alt="Теплий вечір у заміському будиночку"
+          className="absolute inset-0 w-full h-full object-cover opacity-28 pointer-events-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#141417] via-[#141417]/90 to-[#141417]/70 pointer-events-none" />
 
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-[#C09A18] border border-[#C09A18]/30">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Легкий старт для вашого бізнесу</span>
-        </div>
+        <div className="relative z-10 p-8 sm:p-14 lg:p-20 max-w-3xl space-y-6">
+          <div className="text-xs font-mono uppercase tracking-widest text-[#F2D17B]">
+            06 / Запуск вашої бази за 10 хвилин
+          </div>
 
-        <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-          Готові забути про накладки в чанах та хаос у повідомленнях?
-        </h2>
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+            Перетворіть запити із соцмереж на оплачені бронювання.{' '}
+            <span className="font-serif italic font-semibold text-[#F2D17B]">
+              Спробуйте на своїй базі вже сьогодні.
+            </span>
+          </h2>
 
-        <p className="text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
-          Підключіть ваш комплекс до системи GlamPick сьогодні. 0% комісії, автоматичні технічні перерви та зручна мобільна вітрина для ваших гостей.
-        </p>
+          <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
+            До трьох об’єктів на локації — безкоштовно назавжди. Жодних комісій із ваших гостей і жодних складних налаштувань.
+          </p>
 
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Button
-            asChild
-            size="lg"
-            className="w-full sm:w-auto h-12 px-8 bg-[#C09A18] hover:bg-[#A88410] text-[#1A1A1E] font-extrabold text-xs uppercase tracking-wider rounded-xl gap-2 shadow-lg cursor-pointer"
-          >
-            <Link href="/register">
-              <span>Спробувати безкоштовно</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <Button
+              asChild
+              size="lg"
+              variant="ochre"
+              className="h-12 px-8 text-sm font-bold rounded-xl shadow-lg cursor-pointer"
+            >
+              <Link href="/register">Спробувати безкоштовно</Link>
+            </Button>
 
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="w-full sm:w-auto h-12 px-6 border-white/20 bg-transparent hover:bg-white/10 text-white font-bold text-xs uppercase tracking-wider rounded-xl gap-2 cursor-pointer"
-          >
-            <Link href="/login">
-              <KeyRound className="h-3.5 w-3.5 text-[#C09A18]" />
-              <span>Увійти до кабінету хоста</span>
-            </Link>
-          </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-12 px-7 border-white/25 bg-white/5 hover:bg-white/15 text-white font-semibold text-sm rounded-xl cursor-pointer"
+            >
+              <Link href={`/locations/${DEMO_LOCATION_ID}`} target="_blank">
+                Переглянути демо
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
     </section>

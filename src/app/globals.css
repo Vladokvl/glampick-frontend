@@ -1,4 +1,23 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+html {
+  scroll-behavior: auto !important;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+[data-lenis-prevent],
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
 
 :root {
   /* Brand Identity: Variant 37 - Acid Ochre & Sulfur */

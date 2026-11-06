@@ -19,8 +19,8 @@ export const CATEGORY_TABS: CategoryTabConfig[] = [
   { key: 'ALL', label: 'Всі', icon: Layers },
   { key: 'BATH_VATS', label: 'Чани та купелі', icon: Bath },
   { key: 'SAUNA', label: 'Сауна та лазня', icon: Flame },
-  { key: 'RESTAURANT', label: 'Ресторан', icon: Utensils },
-  { key: 'ENTERTAINMENT', label: 'Розваги', icon: Compass },
+  { key: 'RESTAURANT', label: 'Альтанки та BBQ', icon: Utensils },
+  { key: 'ENTERTAINMENT', label: 'SPA та відпочинок', icon: Compass },
   { key: 'OTHER', label: 'Інше', icon: HelpCircle },
 ];
 
@@ -85,15 +85,47 @@ export function getCategoryBadge(category: string | undefined): {
       dotClassName: 'bg-orange-500',
     };
   }
-  if (cat === 'BBQ' || cat === 'RESTAURANT') {
+  if (cat === 'BBQ') {
     return {
-      label: 'Ресторан / BBQ',
+      label: 'Альтанка / BBQ',
       className:
         'bg-white/95 text-[#1A1A1E] border-white/80 shadow-xs backdrop-blur-md',
       dotClassName: 'bg-amber-600',
     };
   }
-  if (cat === 'HOOKAH' || cat === 'MASSAGE' || cat === 'TERRACE' || cat === 'ENTERTAINMENT') {
+  if (cat === 'RESTAURANT') {
+    return {
+      label: 'Харчування',
+      className:
+        'bg-white/95 text-[#1A1A1E] border-white/80 shadow-xs backdrop-blur-md',
+      dotClassName: 'bg-amber-600',
+    };
+  }
+  if (cat === 'MASSAGE') {
+    return {
+      label: 'Масаж / SPA',
+      className:
+        'bg-white/95 text-[#1A1A1E] border-white/80 shadow-xs backdrop-blur-md',
+      dotClassName: 'bg-purple-600',
+    };
+  }
+  if (cat === 'TERRACE') {
+    return {
+      label: 'Панорамна тераса',
+      className:
+        'bg-white/95 text-[#1A1A1E] border-white/80 shadow-xs backdrop-blur-md',
+      dotClassName: 'bg-emerald-600',
+    };
+  }
+  if (cat === 'HOOKAH') {
+    return {
+      label: 'Кальян',
+      className:
+        'bg-white/95 text-[#1A1A1E] border-white/80 shadow-xs backdrop-blur-md',
+      dotClassName: 'bg-indigo-600',
+    };
+  }
+  if (cat === 'ENTERTAINMENT') {
     return {
       label: 'Розваги',
       className:

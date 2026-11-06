@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Minus, Info } from 'lucide-react';
@@ -50,20 +50,20 @@ function BookCottageContent() {
     },
   });
 
-  const acc = accommodation || DEMO_ACC;
+  const acc = accommodation;
 
-  useLocationSocket({ locationId: acc.locationId || locationIdFromQuery || storeLocation?.id });
+  useLocationSocket({ locationId: acc?.locationId || locationIdFromQuery || storeLocation?.id });
 
   const { data: location } = useQuery({
-    queryKey: ['location', acc.locationId],
+    queryKey: ['location', acc?.locationId],
     queryFn: async () => {
       try {
-        return await catalogApi.getLocation(acc.locationId);
+        return await catalogApi.getLocation(acc!.locationId);
       } catch {
         return storeLocation;
       }
     },
-    enabled: !!acc.locationId,
+    enabled: !!acc?.locationId,
   });
 
   const { data: addons } = useQuery({
@@ -133,6 +133,19 @@ function BookCottageContent() {
   const depositPercent = location?.depositPercent || 30;
   const finalDepositAmount = Math.round((finalOrderTotal * depositPercent) / 100);
 
+  useEffect(() => {
+    if (stayDates.length === 0) return;
+    setSelectedAddons((prev) =>
+      prev.map((item) => {
+        const validDates = (item.selectedDates || []).filter((d) => stayDates.includes(d));
+        return {
+          ...item,
+          selectedDates: validDates.length > 0 ? validDates : [stayDates[0]],
+        };
+      })
+    );
+  }, [stayDates]);
+
   const handleToggleAddon = (addon: AddonService) => {
     setSelectedAddons((prev) => {
       const exists = prev.some((a) => a.addon.serviceId === addon.serviceId);
@@ -199,7 +212,7 @@ function BookCottageContent() {
     }
 
     if (location) setLocation(location);
-    setAccommodation(acc);
+    if (acc) setAccommodation(acc);
     setDates(checkInDate, checkOutDate);
     setGuestsCount(guests);
 
@@ -217,22 +230,31 @@ function BookCottageContent() {
 
   if (isAccLoading) {
     return (
-      <div className="min-h-screen bg-[#F3EFEA] flex items-center justify-center p-4">
-        <p className="text-stone-500 text-sm">Завантаження інформації про котедж...</p>
+      <div className="min-h-screen bg-[#F6F4EF] flex items-center justify-center p-4">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-[#C09A18]" />
+          <p className="text-stone-500 text-sm font-medium">Завантаження інформації про котедж...</p>
+        </div>
       </div>
     );
   }
 
-  if (isAccError || !accommodation) {
+  const fallbackBackUrl = acc?.locationId
+    ? `/locations/${acc.locationId}`
+    : locationIdFromQuery
+    ? `/locations/${locationIdFromQuery}`
+    : '/';
+
+  if (isAccError || !acc) {
     return (
-      <div className="min-h-screen bg-[#F3EFEA] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 text-center border border-[#DCD6CC] shadow-sm">
-          <h2 className="text-xl font-bold text-stone-900 mb-2">Котедж не знайдено</h2>
+      <div className="min-h-screen bg-[#F6F4EF] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl p-8 text-center border border-[#1A1A1E]/10 shadow-sm">
+          <h2 className="text-xl font-bold text-[#1A1A1E] mb-2">Котедж не знайдено</h2>
           <p className="text-sm text-stone-600 mb-6">
             Можливо, це посилання застаріло або об’єкт було знято з публікації.
           </p>
-          <Button onClick={() => router.push('/')} className="bg-[#14291D] text-white">
-            Повернутися до каталогу
+          <Button onClick={() => router.push(fallbackBackUrl)} variant="ochre" className="rounded-xl">
+            Повернутися до комплексу
           </Button>
         </div>
       </div>
@@ -240,29 +262,54 @@ function BookCottageContent() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <Button variant="ghost" size="sm" onClick={() => router.back()} className="gap-2 text-stone-600">
-          <ArrowLeft className="h-4 w-4" />
-          Назад до комплексу
-        </Button>
-      </div>
+    <div className="min-h-screen bg-[#F6F4EF] text-[#1A1A1E]">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push(fallbackBackUrl)}
+            className="gap-2 text-[#1A1A1E]/70 hover:text-[#1A1A1E] hover:bg-white/60 rounded-xl"
+          >
+            <ArrowLeft className="h-4 w-4 text-[#C09A18]" />
+            <span>Назад до комплексу</span>
+          </Button>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-8">
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-            <Badge variant="secondary" className="mb-2 bg-emerald-100 text-emerald-900">
-              Бронювання котеджу
-            </Badge>
-            <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">{acc.name}</h1>
-            <p className="mt-1 text-sm text-stone-500">
-              Заїзд: з {acc.checkInTime} • Виїзд: до {acc.checkOutTime}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 space-y-8">
+            <div className="rounded-2xl border border-[#1A1A1E]/10 bg-white p-6 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
+              {acc.images?.[0] && (
+                <div className="w-full sm:w-36 h-28 rounded-xl overflow-hidden shrink-0 border border-[#1A1A1E]/10 bg-stone-100">
+                  <img
+                    src={acc.images[0]}
+                    alt={acc.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLElement).setAttribute('src', '/hero-frames-seedance/frame_0060.webp');
+                    }}
+                  />
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <span className="inline-block px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#C09A18]/15 text-[#8F7210] mb-1.5">
+                  Бронювання проживання
+                </span>
+                <h1 className="text-xl font-bold text-[#1A1A1E] sm:text-2xl">{acc.name}</h1>
+                {acc.description && (
+                  <p className="text-xs text-[#1A1A1E]/70 line-clamp-2 mt-1 leading-relaxed">
+                    {acc.description}
+                  </p>
+                )}
+                <p className="mt-2 text-xs text-stone-500 font-medium">
+                  Заїзд: з {acc.checkInTime} • Виїзд: до {acc.checkOutTime}
+                </p>
+              </div>
+            </div>
 
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1A1A1E] text-xs font-bold text-[#C09A18]">
                 1
               </span>
               <h2 className="text-lg font-bold text-stone-900">Оберіть дати відпочинку</h2>
@@ -352,7 +399,8 @@ function BookCottageContent() {
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 }
 
 export default function BookCottagePage() {

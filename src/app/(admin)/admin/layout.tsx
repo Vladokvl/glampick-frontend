@@ -28,11 +28,12 @@ export default function SuperAdminLayout({
   const router = useRouter();
   const { user, isAuthenticated, isLoading, logout } = useAuthStore();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isLoggingOutRef = React.useRef(false);
 
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && !isLoggingOutRef.current) {
       if (!isAuthenticated || user?.role !== 'SUPER_ADMIN') {
-        router.replace('/login?redirect=' + encodeURIComponent(pathname));
+        router.replace('/?auth=login');
       }
     }
   }, [isLoading, isAuthenticated, user, router, pathname]);
@@ -56,8 +57,9 @@ export default function SuperAdminLayout({
   ];
 
   const handleLogout = async () => {
+    isLoggingOutRef.current = true;
     await logout();
-    router.push('/login');
+    router.replace('/');
   };
 
   return (

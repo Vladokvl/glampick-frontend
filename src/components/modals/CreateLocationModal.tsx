@@ -23,8 +23,13 @@ import {
   Phone,
   Clock,
   Percent,
+  Upload,
+  Star,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { UploadImagesModal } from './UploadImagesModal';
+
+const WORK_HOURS = Array.from({ length: 17 }, (_, i) => i + 7); // 07:00 .. 23:00
 
 interface CreateLocationModalProps {
   isOpen: boolean;
@@ -68,12 +73,13 @@ export function CreateLocationModal({
   onSuccess,
 }: CreateLocationModalProps) {
   const [formData, setFormData] = useState<FormState>(initialFormState);
-  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resetForm = () => {
     setFormData(initialFormState);
-    setImageUrlInput('');
+    setNewImageUrl('');
   };
 
   const handleModalClose = (open: boolean) => {
@@ -85,7 +91,7 @@ export function CreateLocationModal({
   };
 
   const handleAddImage = () => {
-    const trimmedUrl = imageUrlInput.trim();
+    const trimmedUrl = newImageUrl.trim();
     if (!trimmedUrl) return;
 
     try {
@@ -104,7 +110,18 @@ export function CreateLocationModal({
       ...prev,
       images: [...prev.images, trimmedUrl],
     }));
-    setImageUrlInput('');
+    setNewImageUrl('');
+  };
+
+  const handleSetMainImage = (indexToPromote: number) => {
+    if (indexToPromote <= 0) return;
+    setFormData((prev) => {
+      const next = [...prev.images];
+      const [promoted] = next.splice(indexToPromote, 1);
+      next.unshift(promoted);
+      return { ...prev, images: next };
+    });
+    toast.success('Головне фото (обкладинку) змінено');
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
@@ -150,6 +167,14 @@ export function CreateLocationModal({
       return;
     }
 
+    const finalImages = [...formData.images];
+    if (newImageUrl.trim()) {
+      const pendingUrl = newImageUrl.trim();
+      if (!finalImages.includes(pendingUrl)) {
+        finalImages.push(pendingUrl);
+      }
+    }
+
     const payload: CreateLocationDto = {
       name: formData.name.trim(),
       city: formData.city.trim(),
@@ -161,7 +186,7 @@ export function CreateLocationModal({
       allowManualBooking: formData.allowManualBooking,
       allowDeposit: formData.allowDeposit,
       depositPercent: formData.allowDeposit ? Number(formData.depositPercent) : undefined,
-      images: formData.images,
+      images: finalImages,
       isPublished: true,
     };
 
@@ -185,14 +210,14 @@ export function CreateLocationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleModalClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-w-2xl rounded-2xl border border-[#1A1A1E]/10 bg-white">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain sm:max-w-2xl rounded-2xl border border-[#1A1A1E]/10 bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5 text-xl font-bold text-[#1A1A1E]">
             <Building className="h-5 w-5 text-[#C09A18]" />
             <span>Створити новий комплекс</span>
           </DialogTitle>
           <DialogDescription className="text-stone-500">
-            Заповніть інформацію про ваш глемпінг, робочі години та умови бронювання.
+            Заповніть інформацію про вашу базу відпочинку, котеджі чи заміський комплекс, робочі години та умови бронювання.
           </DialogDescription>
         </DialogHeader>
 
@@ -208,7 +233,7 @@ export function CreateLocationModal({
                 htmlFor="name"
                 className="block text-xs font-semibold text-stone-700"
               >
-                Назва локації <span className="text-rose-500">*</span>
+                Назва комплексу / бази відпочинку <span className="text-rose-500">*</span>
               </label>
               <input
                 id="name"
@@ -218,7 +243,7 @@ export function CreateLocationModal({
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })
                 }
-                placeholder="наприклад: Green Hills Glamping"
+                placeholder="наприклад: Лісова Резиденція або Садиба «Карпатський Затишок»"
                 className="mt-1.5 block w-full rounded-xl border border-[#1A1A1E]/15 px-3.5 py-2.5 text-sm text-[#1A1A1E] shadow-2xs transition placeholder:text-stone-400 focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25"
               />
             </div>
@@ -321,24 +346,27 @@ export function CreateLocationModal({
                   htmlFor="workStartHour"
                   className="block text-xs font-semibold text-stone-700"
                 >
-                  Початок роботи (година)
+                  Початок роботи (прийом гостей / послуг)
                 </label>
                 <div className="relative mt-1.5">
                   <Clock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#C09A18]" />
-                  <input
+                  <select
                     id="workStartHour"
-                    type="number"
-                    min={0}
-                    max={23}
                     value={formData.workStartHour}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        workStartHour: parseInt(e.target.value, 10) || 0,
+                        workStartHour: parseInt(e.target.value, 10) || 7,
                       })
                     }
-                    className="block w-full rounded-xl border border-[#1A1A1E]/15 py-2.5 pl-9.5 pr-3 text-sm text-[#1A1A1E] shadow-2xs tabular-nums font-bold focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25"
-                  />
+                    className="block w-full rounded-xl border border-[#1A1A1E]/15 bg-white py-2.5 pl-9.5 pr-3 text-sm text-[#1A1A1E] shadow-2xs tabular-nums font-bold focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25 cursor-pointer"
+                  >
+                    {WORK_HOURS.map((h) => (
+                      <option key={h} value={h}>
+                        {String(h).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -347,24 +375,27 @@ export function CreateLocationModal({
                   htmlFor="workEndHour"
                   className="block text-xs font-semibold text-stone-700"
                 >
-                  Завершення роботи (година)
+                  Завершення роботи
                 </label>
                 <div className="relative mt-1.5">
                   <Clock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#C09A18]" />
-                  <input
+                  <select
                     id="workEndHour"
-                    type="number"
-                    min={0}
-                    max={23}
                     value={formData.workEndHour}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        workEndHour: parseInt(e.target.value, 10) || 0,
+                        workEndHour: parseInt(e.target.value, 10) || 22,
                       })
                     }
-                    className="block w-full rounded-xl border border-[#1A1A1E]/15 py-2.5 pl-9.5 pr-3 text-sm text-[#1A1A1E] shadow-2xs tabular-nums font-bold focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25"
-                  />
+                    className="block w-full rounded-xl border border-[#1A1A1E]/15 bg-white py-2.5 pl-9.5 pr-3 text-sm text-[#1A1A1E] shadow-2xs tabular-nums font-bold focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25 cursor-pointer"
+                  >
+                    {WORK_HOURS.map((h) => (
+                      <option key={h} value={h}>
+                        {String(h).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -446,24 +477,41 @@ export function CreateLocationModal({
 
           {/* Фотографії локації */}
           <div className="space-y-3 pt-4 border-t border-[#1A1A1E]/10">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Фотографії
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Фотографії комплексу
+                </h3>
+                <p className="text-[11px] text-stone-400">
+                  Перше фото стане головною обкладинкою на вітрині
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsUploadModalOpen(true)}
+                className="rounded-xl border-[#1A1A1E]/15 gap-1.5 text-xs"
+              >
+                <Upload className="h-3.5 w-3.5 text-[#C09A18]" />
+                <span>Завантажити файли</span>
+              </Button>
+            </div>
 
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <ImageIcon className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-stone-400" />
                 <input
                   type="url"
-                  value={imageUrlInput}
-                  onChange={(e) => setImageUrlInput(e.target.value)}
+                  value={newImageUrl}
+                  onChange={(e) => setNewImageUrl(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       handleAddImage();
                     }
                   }}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="Або вставте посилання на фото (https://...)"
                   className="block w-full rounded-xl border border-[#1A1A1E]/15 py-2.5 pl-9.5 pr-3 text-sm text-[#1A1A1E] shadow-2xs transition placeholder:text-stone-400 focus:border-[#C09A18] focus:outline-hidden focus:ring-2 focus:ring-[#C09A18]/25"
                 />
               </div>
@@ -482,8 +530,8 @@ export function CreateLocationModal({
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 pt-2">
                 {formData.images.map((img, idx) => (
                   <div
-                    key={idx}
-                    className="group relative h-24 overflow-hidden rounded-xl border border-[#1A1A1E]/10 bg-stone-50 shadow-2xs"
+                    key={`${img}-${idx}`}
+                    className="group relative h-28 overflow-hidden rounded-xl border border-[#1A1A1E]/10 bg-stone-50 shadow-2xs"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -495,6 +543,21 @@ export function CreateLocationModal({
                           'https://placehold.co/400x300?text=Невірне+фото';
                       }}
                     />
+                    {idx === 0 ? (
+                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#1A1A1E]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C09A18]">
+                        Головна
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSetMainImage(idx)}
+                        className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-lg bg-[#1A1A1E]/85 px-2 py-1 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100 hover:bg-[#C09A18] hover:text-[#1A1A1E] cursor-pointer"
+                        title="Зробити головним фото"
+                      >
+                        <Star className="h-3 w-3" />
+                        <span>Зробити головним</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(idx)}
@@ -531,11 +594,23 @@ export function CreateLocationModal({
                   <span>Створення...</span>
                 </>
               ) : (
-                'Створити локацію'
+                'Створити комплекс'
               )}
             </Button>
           </DialogFooter>
         </form>
+
+        <UploadImagesModal
+          isOpen={isUploadModalOpen}
+          onClose={() => setIsUploadModalOpen(false)}
+          folder="locations"
+          onUploaded={(urls) => {
+            setFormData((prev) => ({
+              ...prev,
+              images: [...prev.images, ...urls],
+            }));
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

@@ -38,9 +38,9 @@ export function DeleteUserModal({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <DialogTitle className="text-lg font-bold text-[#161618] flex items-center gap-2">
             {isSelf ? (
-              <ShieldBan className="h-5 w-5 text-amber-600" />
+              <ShieldBan className="h-5 w-5 text-[#C09A18]" />
             ) : (
               <AlertTriangle className="h-5 w-5 text-red-600" />
             )}
@@ -48,16 +48,16 @@ export function DeleteUserModal({
           </DialogTitle>
           <DialogDescription className="space-y-3 pt-2">
             {isSelf ? (
-              <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+              <div className="rounded-lg bg-[#C09A18]/10 border border-[#C09A18]/30 p-3 text-xs text-[#161618]">
                 <strong>Увага:</strong> Ви не можете видалити власний обліковий запис Супер-Адміністратора, під яким ви зараз авторизовані.
               </div>
             ) : (
               <>
                 <p>
                   Ви впевнені, що бажаєте видалити користувача{' '}
-                  <span className="font-semibold text-slate-800">{user.name}</span> ({user.email})?
+                  <span className="font-semibold text-[#161618]">{user.name}</span> ({user.email})?
                 </p>
-                <p className="text-xs text-stone-500 bg-stone-100 p-2.5 rounded-lg border border-stone-200">
+                <p className="text-xs text-[#161618]/70 bg-stone-100 p-2.5 rounded-lg border border-[#161618]/10">
                   🛡️ <strong>Захист даних:</strong> Якщо цей користувач володіє локаціями або має активні/історичні замовлення, система заблокує повне видалення для збереження фінансової звітності.
                 </p>
               </>
@@ -71,6 +71,7 @@ export function DeleteUserModal({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isDeleting}
+            className="border-[#161618]/15 text-[#161618]"
           >
             {isSelf ? 'Зрозуміло' : 'Скасувати'}
           </Button>

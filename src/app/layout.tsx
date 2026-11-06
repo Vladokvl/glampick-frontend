@@ -37,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="uk"
-      className={`${manrope.variable} ${cormorant.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${manrope.variable} ${cormorant.variable} ${jetbrainsMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#ECECEE] text-[#1A1A1E] font-sans selection:bg-[#C09A18] selection:text-[#1A1A1E]">
+      <body className="flex flex-col min-h-screen bg-[#ECECEE] text-[#1A1A1E] font-sans selection:bg-[#C09A18] selection:text-[#1A1A1E]">
         <AppProviders>
           <Header />
           <main className="flex-1">{children}</main>

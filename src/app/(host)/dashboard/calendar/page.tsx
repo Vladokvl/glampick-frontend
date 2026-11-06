@@ -64,7 +64,7 @@ export default function HostCalendarPage() {
       try {
         return await adminApi.getLocationOrders(activeLocationId);
       } catch {
-        return DEMO_HOST_ORDERS;
+        return [];
       }
     },
     enabled: !!activeLocationId,
@@ -76,7 +76,7 @@ export default function HostCalendarPage() {
       try {
         return await adminApi.getBlackoutDates(activeLocationId);
       } catch {
-        return DEMO_BLACKOUT_DATES;
+        return [];
       }
     },
     enabled: !!activeLocationId,
@@ -333,6 +333,8 @@ export default function HostCalendarPage() {
         services={services}
         defaultTargetType={prefillData.accommodationId ? 'accommodation' : prefillData.serviceId ? 'service' : 'location'}
         defaultTargetId={prefillData.accommodationId || prefillData.serviceId || ''}
+        defaultStartTime={prefillData.date ? `${prefillData.date}T12:00` : undefined}
+        defaultEndTime={prefillData.date ? `${prefillData.date}T20:00` : undefined}
       />
     </div>
   );
